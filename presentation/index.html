@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniShop — Projet Flutter</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a confident student demo-day stand — clear, proud, technical without jargon.
+   IDEA: the page behaves like the app's own shop window: a phone in a teal vitrine, products floating around it.
+   PICTURE: a live 3D phone (Three.js) flipping through real screenshots, ringed by floating "product" shapes.
+   COLOUR and TYPE: the app's teal (deep #04312c ground, #00897b brand), mint product backdrops, amber star accent; Sora titles + Inter text.
+   LAYOUT: full-bleed teal hero, then alternating bands: features, 3D gallery, isometric architecture stack, flows, logic simulator, tools, quality. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4fbf9,#0b1615);--ink:light-dark(#10201e,#e2f1ee);--mut:light-dark(#4b605c,#9db5b0);
+--card:light-dark(#ffffff,#13211f);--line:light-dark(#d5e6e2,#22403b);--mint:light-dark(#c9f2ea,#0d3a34);
+--teal:light-dark(#00796b,#5fd3c1);--deep:#04312c;--amber:#ffb300;--red:light-dark(#c62828,#ff8a80);--alt:light-dark(#e8f5f2,#0f1e1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(30px,4vw,46px);margin-bottom:12px}h3{font-size:19px}
+p{margin:0 0 12px}.lead{font-size:17px;color:var(--mut);max-width:68ch}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--alt)}
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--deep) 94%,transparent);backdrop-filter:blur(8px);color:#e6fffa}
+nav .wrap{display:flex;align-items:center;gap:18px;padding:10px max(5vw,16px)}
+nav b{font-family:Sora;font-size:18px;white-space:nowrap;flex:none}
+.scroll{overflow-x:auto;display:flex;gap:4px;scrollbar-width:none}.scroll a{flex:none}
+nav a{color:#b9efe6;text-decoration:none;font-size:14px;padding:10px 10px;border-radius:8px;white-space:nowrap}
+nav a:hover,nav a:focus-visible{background:#0e4a43;color:#fff;outline:none}
+.hero{background:radial-gradient(1200px 600px at 75% 40%,#0b5a50 0%,var(--deep) 60%);color:#eafffb;padding-top:clamp(28px,4vw,56px);padding-bottom:0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(40px,6vw,72px);font-weight:800;letter-spacing:-.02em}
+.hero h1 span{display:block;font-size:.42em;font-weight:600;color:#8fe6d7;letter-spacing:0;margin-top:14px}
+.hero p{color:#c4ebe4;font-size:17px;max-width:52ch;margin-top:18px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:28px 0 36px}
+.kpi{border-left:2px solid #2fb5a3;padding:2px 0 2px 12px}.kpi b{display:block;font:800 clamp(26px,3vw,36px) Sora;color:#fff}.kpi small{color:#9fd8ce;font-size:13px}
+.stage{position:relative;height:clamp(420px,52vw,620px)}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stage .fallback{position:absolute;inset:0;display:none;place-items:center;perspective:1200px}
+.stage .fallback img{width:min(260px,60%);border-radius:28px;border:8px solid #0d1b1a;box-shadow:0 40px 80px #0008;transform:rotateY(-18deg) rotateX(6deg)}
+.stage.nogl .fallback{display:grid}
+.hint{position:absolute;bottom:14px;right:0;font-size:13px;color:#8fd3c7}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px;margin-top:28px}
+.feat{background:none;border:0;padding:0;perspective:1000px;transition:transform .25s;transform-style:preserve-3d;cursor:pointer;text-align:left;color:inherit;font:inherit;width:100%;border-radius:18px}
+.card3d{display:grid;transform-style:preserve-3d;transition:transform .8s cubic-bezier(.2,.8,.2,1);height:100%}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;transition:box-shadow .25s}
+.face.back{transform:rotateY(180deg);background:linear-gradient(160deg,var(--mint),var(--card));display:flex;align-items:center;gap:14px;padding:16px}
+.face.back img{height:150px;width:auto;border-radius:12px;box-shadow:0 12px 26px #0004;transform:translateZ(30px)}
+.face.back b{font:700 17px Sora;display:block;margin-bottom:6px}
+.feat:hover .card3d,.feat:focus-visible .card3d{transform:rotateY(180deg)}
+.feat:focus-visible{outline:3px solid var(--teal);outline-offset:3px}.feat:hover .face,.feat:focus-visible .face{box-shadow:0 18px 40px color-mix(in srgb,var(--teal) 22%,transparent)}
+.feat svg{width:34px;height:34px;padding:7px;border-radius:10px;background:var(--mint);color:var(--teal);margin-bottom:12px}
+.feat p{color:var(--mut);font-size:15px;margin:6px 0 10px}.feat em{font-style:normal;font-size:13px;color:var(--teal);font-weight:600}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--amber);color:#3b2a00;margin-left:6px;vertical-align:middle}
+.ba{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:28px;align-items:center;margin-top:28px}
+.ba figure{margin:0;text-align:center}.ba img{width:200px;border-radius:22px;border:6px solid #0d1b1a;box-shadow:0 20px 40px #0003;display:block}
+.ba figcaption{font-size:14px;color:var(--mut);margin-top:8px}
+.delta{list-style:none;padding:0;margin:0;display:grid;gap:8px}.delta li{padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.delta b{color:var(--teal)}
+.flow3d{position:relative;overflow-x:clip;height:clamp(460px,60vw,640px);perspective:1600px;margin-top:20px;touch-action:pan-y;user-select:none}
+.slide{position:absolute;left:50%;top:0;width:clamp(170px,22vw,250px);margin-left:calc(clamp(170px,22vw,250px)/-2);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .6s,filter .6s;cursor:pointer}
+.slide img{width:100%;display:block;border-radius:26px;border:7px solid #0d1b1a;box-shadow:0 30px 60px #0004;background:#0d1b1a}
+.gnav{display:flex;align-items:center;justify-content:center;gap:16px;margin-top:8px}
+button.round{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer}
+button.round:focus-visible,.slide:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+.cap{text-align:center;min-height:84px;max-width:62ch;margin:10px auto 0}.cap h3{margin-bottom:6px}.cap p{color:var(--mut)}
+.count{font:600 14px Inter;color:var(--mut);min-width:60px;text-align:center}
+.arch{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:center;margin-top:24px}
+.iso{height:600px;perspective:1800px;display:grid;place-items:center}
+.stack{position:relative;width:340px;height:220px;transform-style:preserve-3d;transform:translateY(110px) rotateX(58deg) rotateZ(-38deg)}
+.plate{position:absolute;inset:0;border-radius:20px;display:flex;align-items:flex-end;padding:16px 20px;color:#fff;font:700 20px Sora;transition:transform .5s,box-shadow .5s;cursor:pointer;box-shadow:0 0 0 1px #ffffff30 inset,-10px 14px 0 #0003;border:0;text-align:left}
+.plate small{display:block;font:500 13px Inter;opacity:.85}
+.plate.on{box-shadow:0 0 0 3px var(--amber) inset,-10px 14px 0 #0003}
+.layer-info{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.layer-info code{font-size:13px;background:var(--mint);padding:2px 6px;border-radius:6px;color:var(--ink)}
+.files{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.diag{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-top:20px;overflow-x:auto}
+.diag svg{display:block;min-width:820px;width:100%;height:auto}
+.edge{fill:none;stroke:var(--teal);stroke-width:2;stroke-dasharray:6 6;animation:dash 1.6s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-24}}
+.node rect{fill:var(--mint);stroke:var(--teal);stroke-width:1.5}.node text{fill:var(--ink);font:600 14px Inter}.node .s{font:400 12px Inter;fill:var(--mut)}
+.lbl{font:500 12px Inter;fill:var(--mut)}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:center}
+th:first-child,td:first-child{text-align:left}th{font-weight:600;color:var(--mut);font-size:13px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:var(--teal)}.dot.r{background:transparent;border:2px solid var(--teal)}
+.legend{font-size:13px;color:var(--mut);margin-top:8px}
+.classes{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:20px}
+.cls{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14px}
+.cls h4{margin:0;padding:10px 14px;background:var(--teal);color:#fff;font:700 15px Sora}
+:root[data-theme=dark] .cls h4{color:#04312c}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .cls h4{color:#04312c}}
+.cls ul{list-style:none;margin:0;padding:10px 14px;display:grid;gap:3px}.cls li{font-family:ui-monospace,Consolas,monospace;font-size:13px}
+.cls .rel{border-top:1px dashed var(--line);color:var(--teal);font-weight:600;font-family:Inter}
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:24px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+label{display:block;font-weight:600;margin:14px 0 6px}label:first-child{margin-top:0}
+input[type=range]{width:100%;accent-color:var(--teal);height:44px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{min-height:44px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 15px Inter;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
+:root[data-theme=dark] .seg button[aria-pressed=true]{color:#04312c}
+.row{display:flex;justify-content:space-between;gap:12px;padding:6px 0;font-variant-numeric:tabular-nums}.row span:last-child{white-space:nowrap}
+.row.g{color:#2e7d32}:root[data-theme=dark] .row.g{color:#81c784}.row.t{font:800 26px Sora;border-top:1px solid var(--line);margin-top:8px;padding-top:12px}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:6px 0 2px}.bar i{display:block;height:100%;background:var(--teal);transition:width .3s}
+.pts{color:var(--teal);font-weight:600;text-align:right}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-top:28px}
+pre{background:#0d1b1a;color:#d4f5ee;border-radius:12px;padding:14px;font:13px/1.5 ui-monospace,Consolas,monospace;overflow-x:auto;margin:10px 0 0}
+pre .k{color:#ffcc66}pre .c{color:#7fa8a0}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:24px}
+.tool{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.tool b{font-family:Sora;font-size:16px}.tool small{display:block;color:var(--teal);font-weight:600;font-size:13px}.tool p{color:var(--mut);font-size:14px;margin:6px 0 0}
+.checks{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
+.checks li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.checks svg{flex:none;width:22px;height:22px;color:#2e7d32}.checks .warn svg{color:#e08600}
+/* assistant IA */
+.ai-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:24px;align-items:start}
+.loop{list-style:none;counter-reset:st;padding:0;margin:12px 0 0;display:grid;gap:10px}
+.loop li{counter-increment:st;position:relative;padding:10px 12px 10px 50px;border:1px solid var(--line);border-radius:12px;font-size:15px}
+.loop li::before{content:counter(st);position:absolute;left:12px;top:10px;width:26px;height:26px;border-radius:50%;background:var(--teal);color:var(--card);font:700 14px/26px Sora;text-align:center}
+.loop li.back{counter-increment:none;border-style:dashed;color:var(--mut)}.loop li.back::before{content:"↺";background:var(--amber);color:#3b2a00}
+.chat{display:grid;gap:10px;margin-top:14px}
+.msg{max-width:88%;padding:10px 14px;border-radius:16px;font-size:15px}
+.msg.u{justify-self:end;background:var(--teal);color:var(--card);border-bottom-right-radius:4px}
+.msg.a{background:var(--mint);border-bottom-left-radius:4px}
+.calls{display:flex;flex-wrap:wrap;gap:6px}.calls code{font-size:12px;padding:3px 8px;border-radius:99px;border:1px solid var(--teal);color:var(--teal);background:transparent}
+.note{font-size:13px;color:var(--mut);margin-top:10px}
+.toolchips{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin-top:18px}
+.toolchips div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;color:var(--mut)}
+.toolchips code{display:block;color:var(--teal);font-weight:600;font-size:13px}.toolchips .act{border-color:var(--amber)}
+/* animations et 3D */
+#prog{position:absolute;left:0;bottom:0;height:3px;width:100%;background:linear-gradient(90deg,#2fe0c8,var(--amber));transform-origin:0 50%;transform:scaleX(0)}
+nav{position:sticky}
+.rv{opacity:0;transform:perspective(1000px) translate3d(0,46px,-40px) rotateX(14deg);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.75,.2,1);transition-delay:var(--d,0s)}
+.rv.in{opacity:1;transform:none}.feat.rv.in{transition:transform .25s}
+.band{position:relative;overflow:clip}.band>.wrap{position:relative;z-index:1}
+.deco{position:absolute;z-index:0;pointer-events:none;perspective:700px;opacity:.55;transform:translate3d(0,var(--py,0px),0)}
+.cube{position:relative;width:var(--s);height:var(--s);transform-style:preserve-3d;animation:spin var(--t,26s) linear infinite}
+.cube i{position:absolute;inset:0;border:1.5px solid color-mix(in srgb,var(--teal) 70%,transparent);background:color-mix(in srgb,var(--teal) 7%,transparent);border-radius:6px}
+.cube i:nth-child(1){transform:translateZ(calc(var(--s)/2))}.cube i:nth-child(2){transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
+.cube i:nth-child(3){transform:rotateY(90deg) translateZ(calc(var(--s)/2))}.cube i:nth-child(4){transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
+.cube i:nth-child(5){transform:rotateX(90deg) translateZ(calc(var(--s)/2))}.cube i:nth-child(6){transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
+.ring{width:var(--s);height:var(--s);border-radius:50%;border:2px dashed color-mix(in srgb,var(--amber) 70%,transparent);transform:rotateX(70deg);animation:ringspin var(--t,18s) linear infinite}
+@keyframes spin{from{transform:rotateX(-20deg) rotateY(0)}to{transform:rotateX(-20deg) rotateY(360deg)}}
+@keyframes ringspin{from{transform:rotateX(70deg) rotateZ(0)}to{transform:rotateX(70deg) rotateZ(360deg)}}
+.pk{fill:var(--amber);filter:drop-shadow(0 0 4px var(--amber))}
+.loop li{transition:border-color .4s,box-shadow .4s,transform .4s}
+.loop li.on{border-color:var(--teal);box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 22%,transparent);transform:translateX(6px)}
+.msg{animation:pop .5s cubic-bezier(.2,.9,.3,1.3) both}.msg.a{animation-delay:.35s}.calls code{animation:pop .4s both;animation-delay:.2s}
+@keyframes pop{from{opacity:0;transform:translateY(12px) scale(.94)}to{opacity:1;transform:none}}
+.tour{position:absolute;top:12px;right:0;z-index:2;min-height:44px;padding:0 16px;border-radius:99px;border:1px solid #2fb5a3;background:#04312ccc;color:#e6fffa;font:600 14px Inter;cursor:pointer;backdrop-filter:blur(6px)}
+.tour:hover,.tour:focus-visible{background:#0e4a43;outline:none}.stage.nogl .tour{display:none}
+.tourcap{position:absolute;left:50%;bottom:44px;transform:translateX(-50%);z-index:2;background:#04312ce6;color:#e6fffa;padding:8px 14px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .4s;pointer-events:none;white-space:nowrap}
+.tourcap.on{opacity:1}
+.plate.on{animation:glow 2.4s ease-in-out infinite}@keyframes glow{50%{filter:brightness(1.18) drop-shadow(0 0 14px #2fe0c8)}}
+footer{background:var(--deep);color:#a9dcd3;padding:36px max(5vw,16px);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+@media(max-width:900px){.hero .wrap,.arch,.sim,.ai-grid{grid-template-columns:1fr}.ba{grid-template-columns:auto auto}.ba ul{grid-column:1/-1}.iso{height:440px}}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ba img{width:140px}
+ .iso{height:auto;perspective:none;display:block}.stack{transform:none;width:auto;height:auto;display:grid;gap:8px}.plate{position:static;transform:none!important;min-height:64px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}.rv{opacity:1;transform:none}.deco{display:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap"><b>MiniShop</b><div class="scroll">
+<a href="#avant-apres">Avant / après</a><a href="#fonctions">Fonctionnalités</a><a href="#ia">Assistant IA</a><a href="#galerie">Écrans</a><a href="#architecture">Architecture</a><a href="#relations">Relations</a><a href="#logique">Logique métier</a><a href="#outils">Outils</a><a href="#qualite">Qualité</a>
+</div></div><div id="prog"></div></nav>
+
+<header class="band hero" id="top"><div class="wrap">
+ <div>
+  <h1>MiniShop<span>Une boutique mobile Flutter complète, du catalogue au paiement</span></h1>
+  <p>Parti de l'atelier (6 produits, une grille, une fiche produit), MiniShop est devenu une vraie application e-commerce : catalogue en ligne, panier géré par Provider, favoris et historique persistants, thème sombre, assistant d'achat, programme de fidélité et un <b>assistant IA agentique Gemini</b> multilingue, à l'écrit comme à la voix.</p>
+  <div class="kpis">
+   <div class="kpi"><b>100</b><small>produits via l'API</small></div>
+   <div class="kpi"><b>10</b><small>écrans et panneaux</small></div>
+   <div class="kpi"><b>6</b><small>providers d'état</small></div>
+   <div class="kpi"><b>20/20</b><small>tests réussis</small></div>
+  </div>
+ </div>
+ <div class="stage" id="stage" aria-label="Téléphone 3D affichant les écrans de MiniShop">
+  <canvas id="gl"></canvas>
+  <div class="fallback"><img src="img/01_accueil.webp" alt="Écran d'accueil de MiniShop"></div>
+  <span class="hint">Bougez la souris : le téléphone suit</span>
+  <button class="tour" id="tour" aria-pressed="false">▶ Visite 3D</button>
+  <div class="tourcap" id="tourcap" aria-live="polite"></div>
+ </div>
+</div></header>
+
+<section class="band" id="avant-apres"><div class="wrap">
+ <h2>De l'atelier au projet</h2>
+ <p class="lead">Le TP 3 posait les bases (modèle <code>Product</code>, grille, filtres par catégorie, fiche produit). Le projet garde ce socle et le transforme en application complète.</p>
+ <div class="ba">
+  <figure><img src="img/tp3_avant.webp" alt="MiniShop à la fin du TP 3" loading="lazy"><figcaption>Avant : TP 3</figcaption></figure>
+  <figure><img src="img/01_accueil.webp" alt="MiniShop version projet" loading="lazy"><figcaption>Après : projet</figcaption></figure>
+  <ul class="delta">
+   <li><b>Données :</b> 6 produits codés en dur → 100 produits de <code>dummyjson.com</code>, avec repli hors ligne.</li>
+   <li><b>État :</b> <code>setState</code> local → 6 <code>ChangeNotifier</code> partagés avec Provider.</li>
+   <li><b>Panier :</b> un SnackBar → panier réel, quantités, codes promo, paiement simulé.</li>
+   <li><b>Mémoire :</b> tout s'efface → favoris, panier, thème et commandes conservés.</li>
+   <li><b>Navigation :</b> 2 écrans → barre à 4 onglets, 10 écrans et panneaux.</li>
+   <li><b>IA :</b> aucune → un agent Gemini qui cherche, compare et remplit le panier, en français, en arabe ou en anglais.</li>
+  </ul>
+ </div>
+</div></section>
+
+<section class="band alt" id="fonctions"><div class="wrap">
+ <h2>Fonctionnalités</h2>
+ <p class="lead">Chaque carte ouvre l'écran correspondant dans la galerie. Les deux idées originales sont marquées.</p>
+ <div class="grid3" id="feats"></div>
+</div></section>
+
+<section class="band" id="ia"><div class="wrap">
+ <h2>Assistant IA agentique « Mini »</h2>
+ <p class="lead">Un chat branché sur <b>Gemini</b> (API REST, <i>function calling</i>) qui ne parle que de MiniShop. Il comprend la langue de l'utilisateur, appelle de vraies fonctions de l'app (catalogue, panier, favoris, fidélité) et affiche les produits trouvés en cartes cliquables. On peut écrire ou dicter sa demande.</p>
+ <div class="ai-grid">
+  <div class="panel">
+   <h3>La boucle agentique</h3>
+   <ol class="loop">
+    <li>L'utilisateur écrit ou dicte sa demande (micro → reconnaissance vocale du système).</li>
+    <li><code>AiAssistantProvider</code> envoie l'historique, l'instruction système et les 12 déclarations d'outils à Gemini.</li>
+    <li>Gemini répond par du texte ou par des <code>functionCall</code> (ex. <code>search_products</code>).</li>
+    <li><code>ShopAgentTools.execute()</code> agit dans l'app via les providers et renvoie un <code>functionResponse</code> JSON.</li>
+    <li class="back">On relance Gemini avec ces résultats, jusqu'à 6 tours au maximum.</li>
+    <li>Réponse finale : bulle de texte, actions réalisées, cartes produits, et lecture à voix haute en option.</li>
+   </ol>
+<pre><span class="k">for</span> (step = 0; step &lt; 6; step++) {
+  turn = <span class="k">await</span> gemini.generate(history, tools);
+  <span class="k">if</span> (turn.calls.isEmpty) <span class="k">break</span>;   <span class="c">// réponse texte</span>
+  <span class="k">for</span> (call <span class="k">in</span> turn.calls)
+    responses.add(tools.execute(call.name, call.args));
+  history.add({role: <span class="c">'user'</span>, parts: responses});
+}</pre>
+  </div>
+  <div class="panel">
+   <h3>Une demande, plusieurs langues</h3>
+   <div class="seg" id="lang" style="margin-top:12px"></div>
+   <div class="chat" id="chat" aria-live="polite"></div>
+   <p class="note">Les outils indiqués sont ceux que l'agent doit appeler selon son instruction système. La boucle « recherche → ajout au panier » est vérifiée par un test automatisé avec une réponse Gemini simulée.</p>
+  </div>
+ </div>
+ <h3 style="margin-top:36px">Les 12 outils de l'agent</h3>
+ <p class="lead" style="font-size:15px">Bordure orange : l'outil modifie l'état de l'app, et l'agent ne l'appelle que sur demande explicite. L'agent ne peut pas payer : la commande se termine dans l'onglet Panier.</p>
+ <div class="toolchips" id="aitools"></div>
+ <div class="rules" id="airules"></div>
+</div></section>
+
+<section class="band alt" id="galerie"><div class="wrap">
+ <h2>Les écrans, sur l'émulateur Pixel 8a</h2>
+ <p class="lead">Captures réelles de l'application, prises pendant le parcours de test : navigation, commande, montée de niveau fidélité.</p>
+ <div class="flow3d" id="flow" tabindex="0" aria-roledescription="carrousel" aria-label="Galerie des écrans, flèches gauche et droite pour naviguer"></div>
+ <div class="gnav"><button class="round" id="prev" aria-label="Écran précédent">‹</button><span class="count" id="count"></span><button class="round" id="next" aria-label="Écran suivant">›</button></div>
+ <div class="cap" id="cap" aria-live="polite"></div>
+</div></section>
+
+<section class="band" id="architecture"><div class="wrap">
+ <h2>Une architecture en couches</h2>
+ <p class="lead">Chaque dossier de <code>lib/</code> a un seul rôle. Les écrans ne parlent qu'aux providers ; seuls les services touchent au réseau et au stockage. Cliquez sur une couche.</p>
+ <div class="arch">
+  <div class="iso"><div class="stack" id="stack"></div></div>
+  <div class="layer-info" id="linfo"></div>
+ </div>
+</div></section>
+
+<section class="band alt" id="relations"><div class="wrap">
+ <h2>Relations entre écrans</h2>
+ <p class="lead"><code>MainShell</code> porte la barre de navigation ; un <code>IndexedStack</code> garde l'état de chaque onglet. Les flèches montrent les <code>Navigator.push</code> ; « modal » = <code>showModalBottomSheet</code>, « replace » = <code>pushReplacement</code>.</p>
+ <div class="diag"><svg viewBox="0 -80 1000 510" role="img" aria-label="Diagramme de navigation entre les écrans">
+  <defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="currentColor" style="color:var(--teal)"/></marker></defs>
+  <g id="edges"></g><g id="nodes"></g>
+ </svg></div>
+ <h3 style="margin-top:36px">Qui écoute quel provider ?</h3>
+ <div class="scroll" style="display:block;margin-top:12px"><table id="matrix"></table></div>
+ <p class="legend"><span class="dot"></span> écoute (<code>watch</code> / <code>select</code>, l'écran se reconstruit) · <span class="dot r"></span> appelle seulement (<code>read</code>)</p>
+ <h3 style="margin-top:36px">Le modèle de données</h3>
+ <div class="classes" id="classes"></div>
+</div></section>
+
+<section class="band" id="logique"><div class="wrap">
+ <h2>La logique métier, en direct</h2>
+ <p class="lead">Ce simulateur applique exactement les règles de <code>utils/pricing.dart</code> et <code>utils/loyalty.dart</code> : remise promo, puis remise fidélité sur le reste, livraison offerte dès 300 DT, 1 point par tranche de 10 DT.</p>
+ <div class="sim">
+  <div class="panel">
+   <label for="sub">Sous-total du panier : <span id="subv"></span></label>
+   <input type="range" id="sub" min="0" max="1500" step="0.01" value="224.88">
+   <label>Code promo</label><div class="seg" id="promo"></div>
+   <label>Niveau fidélité</label><div class="seg" id="tier"></div>
+  </div>
+  <div class="panel" id="out" aria-live="polite"></div>
+ </div>
+ <div class="rules" id="rules"></div>
+</div></section>
+
+<section class="band alt" id="outils"><div class="wrap">
+ <h2>Outils et technologies</h2>
+ <p class="lead">Aucun plugin natif : la persistance passe par un import conditionnel Dart (fichier JSON sur Android, <code>localStorage</code> sur le web). Le projet compile donc sans le mode développeur de Windows.</p>
+ <div class="tools" id="tools"></div>
+</div></section>
+
+<section class="band" id="qualite"><div class="wrap">
+ <h2>Qualité et vérifications</h2>
+ <p class="lead">Ce qui a été vérifié, et ce qui reste une limite assumée du projet.</p>
+ <ul class="checks" id="checks"></ul>
+</div></section>
+
+<footer><div class="wrap"><span>MiniShop · Projet de développement mobile Flutter · IHEC Carthage, 3e année BI</span><span>Flutter 3.47 · Dart 3.13 · Material 3</span></div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ic={
+ cloud:'<path d="M7 18h10a4 4 0 0 0 .5-8A6 6 0 0 0 6 9.5 4.3 4.3 0 0 0 7 18z"/>',
+ cart:'<path d="M3 4h2l2.4 10.5h10L20 7H6.2"/><circle cx="9" cy="19" r="1.4"/><circle cx="17" cy="19" r="1.4"/>',
+ heart:'<path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"/>',
+ search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.3-4.3"/>',
+ moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+ spark:'<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',
+ lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+ trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>',
+ chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+ star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+ box:'<path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/>',
+ motion:'<path d="M4 12h6M4 7h10M4 17h8"/><circle cx="18" cy="12" r="3"/>',
+ bot:'<rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 4v4M9 13h.01M15 13h.01M9.5 16.5h5"/>',
+ check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',warn:'<path d="M12 4l9 16H3zM12 10v4M12 17v.5"/>'};
+const svg=(n,cls='')=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[n]}</svg>`;
+
+/* ---------- Galerie (données) ---------- */
+const shots=[
+ ['01_accueil','Accueil','Recherche, tri, catégories en français, badges promo et étoiles à la demi-unité. 100 produits chargés depuis l\'API.'],
+ ['01b_accueil_actions','Favoris et ajout rapide','Le cœur et le bouton panier de chaque carte agissent directement ; un SnackBar confirme.'],
+ ['02_detail','Fiche produit','Animation Hero depuis la grille, prix barré, état du stock, marque et « Vous aimerez aussi ».'],
+ ['03_detail_ajout','Ajout avec quantité','Le sélecteur est borné par le stock restant ; la puce indique ce qui est déjà au panier.'],
+ ['04_assistant','Assistant d\'achat','Budget, objectif et catégorie : l\'assistant compose le meilleur panier possible, en direct.'],
+ ['04c_assistant_ajout','Panier composé','« Tout ajouter » remplit le panier en respectant le stock de chaque produit.'],
+ ['05_panier','Panier et code promo','Code IHEC10 appliqué (-10 %), barre de progression vers la livraison offerte, points à gagner.'],
+ ['05_panier_complet','Panier sombre','Glisser une ligne la supprime, avec « Annuler ». À 1, le bouton « − » devient une corbeille.'],
+ ['06b_validation','Validation du formulaire','Nom, téléphone tunisien à 8 chiffres et adresse sont vérifiés avant le paiement.'],
+ ['06_paiement','Paiement simulé','Trois modes (carte, livraison, e-Dinar), aucun numéro de carte saisi : c\'est une démonstration.'],
+ ['07a_paiement_en_cours','Traitement','Le bouton se transforme en indicateur de chargement pendant « l\'appel bancaire ».'],
+ ['07_confirmation','Commande confirmée','Coche animée, total payé, points gagnés et montée au niveau Argent.'],
+ ['08_profil','Profil et tableau de bord','Carte fidélité, indicateurs (commandes, dépenses, panier moyen) et dépenses par catégorie.'],
+ ['09_accueil_sombre','Thème sombre','Material 3 généré depuis la couleur teal, en clair comme en sombre ; le choix est mémorisé.'],
+ ['10_favoris_sombre','Onglet Favoris','Les favoris survivent à la fermeture de l\'application.'],
+ ['11_persistance','Après redémarrage','Application forcée à l\'arrêt puis relancée : thème, favoris et panier sont toujours là.'],
+ ['12_recherche','Recherche','Filtre instantané sur le titre, la marque et la catégorie, combiné aux catégories et au tri.'],
+ ['13_stock_apres_commande','Stock mis à jour','Powder Canister : 89 en stock dans l\'API, 87 après la commande de 2 unités.'],
+ ['14_ia_accueil','Assistant IA','Suggestions multilingues, choix de la langue de dictée, lecture à voix haute. Sans clé, un bandeau explique comment la fournir.'],
+ ['15_ia_sans_cle','Sans clé API','L\'app reste utilisable : la demande s\'affiche avec un message clair au lieu d\'un plantage, et aucun appel réseau n\'est fait.'],
+ ['16_ia_micro','Dictée vocale','Le micro ouvre la reconnaissance vocale Google dans la langue choisie ; le texte reconnu est envoyé à l\'agent.']];
+const idx=Object.fromEntries(shots.map((s,i)=>[s[0],i]));
+
+/* ---------- Fonctionnalités ---------- */
+const feats=[
+ ['cloud','Catalogue en ligne','100 produits chargés depuis dummyjson.com (http), prix convertis en DT. Sans réseau : repli automatique sur le catalogue local.','01_accueil'],
+ ['cart','Panier avec Provider','Quantités bornées par le stock, suppression par glissement avec annulation, total recalculé en direct.','05_panier'],
+ ['heart','Favoris persistants','Un seul FavoritesProvider partagé : la grille, la fiche et l\'onglet Favoris restent synchronisés.','10_favoris_sombre'],
+ ['search','Recherche et tri','Recherche plein texte, 5 tris (pertinence, prix, note, nom) et filtres de catégories combinables.','12_recherche'],
+ ['moon','Thème clair / sombre','Material 3 à partir de la couleur teal, mode clair, sombre ou système, mémorisé.','09_accueil_sombre'],
+ ['motion','Animations','Hero grille → fiche, apparition décalée des cartes, cœur qui rebondit, transitions de page, coche élastique.','02_detail'],
+ ['lock','Paiement simulé','Formulaire validé, 3 modes de paiement, récapitulatif avec promo, fidélité et livraison.','06_paiement'],
+ ['box','Gestion du stock','Badges « Plus que N » et « Rupture », bouton grisé, stock décrémenté après chaque commande.','13_stock_apres_commande'],
+ ['star','Recommandations','« Vous aimerez aussi » : score basé sur la catégorie, la proximité de prix, la note et vos favoris.','02_detail'],
+ ['spark','Assistant d\'achat','Donnez un budget : un algorithme glouton compose le meilleur panier (mieux notés ou maximum d\'articles).','04_assistant',true],
+ ['trophy','Club fidélité','1 point par 10 DT ; niveaux Bronze, Argent (-5 %) et Or (-10 %) avec remise automatique.','07_confirmation',true],
+ ['bot','Assistant IA Gemini','Agent multilingue (français, arabe, tunisien, anglais) qui cherche, compare, conseille et remplit le panier. Texte ou voix.','14_ia_accueil',true],
+ ['chart','Tableau de bord d\'achats','Indicateurs et dépenses par catégorie : un clin d\'œil à la Business Intelligence.','08_profil']];
+$('#feats').innerHTML=feats.map(([i,t,d,s,orig])=>`<button class="feat" data-shot="${s}" aria-label="${esc(t)} : voir l'écran"><span class="card3d"><span class="face front">${svg(i)}<h3>${esc(t)}${orig?'<span class="tag">idée originale</span>':''}</h3><p>${esc(d)}</p><em>Survolez : aperçu 3D</em></span><span class="face back"><img src="img/${s}.webp" alt="" loading="lazy"><span><b>${esc(t)}</b><em>Voir dans la galerie →</em></span></span></span></button>`).join('');
+
+/* ---------- Galerie 3D (coverflow) ---------- */
+const flow=$('#flow');let cur=0;
+flow.innerHTML=shots.map(([f,t],i)=>`<div class="slide" data-i="${i}"><img src="img/${f}.webp" alt="${esc(t)}" loading="${i<4?'eager':'lazy'}" draggable="false"></div>`).join('');
+const slides=[...flow.children];
+function show(n){
+ cur=(n+shots.length)%shots.length;
+ const narrow=flow.clientWidth<600;
+ slides.forEach((el,i)=>{let d=i-cur;if(d>shots.length/2)d-=shots.length;if(d<-shots.length/2)d+=shots.length;
+  const a=Math.abs(d);
+  el.style.transform=`translateX(${d*(narrow?62:58)}%) translateZ(${-a*170}px) rotateY(${-Math.sign(d)*Math.min(a,1)*42}deg)`;
+  el.style.opacity=a>(narrow?1:3)?0:1;el.style.zIndex=50-a;el.style.filter=a?`brightness(${1-a*.12})`:'none';
+  el.style.pointerEvents=a>3?'none':'auto';});
+ const [,t,d]=shots[cur];$('#cap').innerHTML=`<h3>${esc(t)}</h3><p>${esc(d)}</p>`;
+ $('#count').textContent=`${cur+1} / ${shots.length}`;
+}
+flow.addEventListener('click',e=>{const s=e.target.closest('.slide');if(s)show(+s.dataset.i)});
+$('#prev').onclick=()=>show(cur-1);$('#next').onclick=()=>show(cur+1);
+flow.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'){show(cur-1);e.preventDefault()}if(e.key==='ArrowRight'){show(cur+1);e.preventDefault()}});
+let sx=null;flow.addEventListener('pointerdown',e=>sx=e.clientX);
+flow.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>40)show(cur+(e.clientX<sx?1:-1));sx=null});
+new ResizeObserver(()=>show(cur)).observe(flow);
+document.querySelectorAll('.feat').forEach(b=>{
+ b.addEventListener('click',()=>{show(idx[b.dataset.shot]);$('#galerie').scrollIntoView({behavior:reduce?'auto':'smooth'})});
+ if(!reduce){b.addEventListener('pointermove',e=>{const r=b.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;b.style.transform=`perspective(700px) rotateX(${-y*8}deg) rotateY(${x*10}deg) translateZ(6px)`});
+ b.addEventListener('pointerleave',()=>b.style.transform='')}});
+
+/* ---------- Architecture isométrique ---------- */
+const layers=[
+ ['screens/','Présentation','#00695c','9 fichiers d\'écrans : MainShell (onglets), accueil, fiche, panier, paiement, confirmation, favoris, profil, assistant budget (bottom sheet) et assistant IA (chat). Ils lisent l\'état avec context.watch / select et déclenchent des actions avec context.read.',['main_shell','home_screen','product_detail_screen','cart_screen','checkout_screen','order_success_screen','favorites_screen','profile_screen','assistant_sheet','ai_assistant_screen']],
+ ['widgets/','Composants réutilisables','#00897b','Briques sans logique métier : carte produit avec badges, image réseau + Hero avec icône de secours, étoiles, bouton favori animé, sélecteur de quantité, état vide illustré.',['product_tile','product_image','rating_stars','favorite_button','quantity_selector','empty_state']],
+ ['providers/','État partagé','#26a69a','6 ChangeNotifier fournis par MultiProvider dans main.dart (AiAssistantProvider porte la boucle agentique). Ils gardent l\'état, appliquent les règles et appellent notifyListeners() pour reconstruire les écrans abonnés.',['catalog_provider','cart_provider','favorites_provider','orders_provider','theme_provider','ai_assistant_provider']],
+ ['services/ + utils/','Accès aux données et règles','#c77700','Services : ProductService (HTTP + repli local), StorageService (JSON, import conditionnel), GeminiService (REST), ShopAgentTools (outils de l\'agent) et VoiceService (canal natif Android / Web Speech). Utils : fonctions pures et testables (tri, recherche, recommandations, prix, fidélité, assistant).',['product_service','storage_service','gemini_service','shop_agent_tools','voice_service','catalog_utils','pricing','loyalty','shopping_assistant']],
+ ['models/ + data/','Données','#5d4037','Classes immuables Product, CartItem, Order, ChatMessage avec fromJson / toJson, et les 10 produits locaux de secours.',['product','cart_item','order','chat_message','products_data']]];
+let on=2;
+function drawStack(){
+ const wide=innerWidth>600;
+ $('#stack').innerHTML=layers.map(([n,r,c],i)=>`<button class="plate${i===on?' on':''}" data-i="${i}" style="background:${c};transform:translateZ(${wide?(layers.length-1-i)*80+(i===on?26:0):0}px)"><span>${esc(n)}<small>${esc(r)}</small></span></button>`).join('');
+ const [n,r,,d,f]=layers[on];
+ $('#linfo').innerHTML=`<h3>${esc(n)} · ${esc(r)}</h3><p style="margin-top:10px">${esc(d)}</p><div class="files">${f.map(x=>`<code>${esc(x)}.dart</code>`).join('')}</div>`;
+}
+$('#stack').addEventListener('click',e=>{const p=e.target.closest('.plate');if(p){on=+p.dataset.i;drawStack()}});
+addEventListener('resize',drawStack);drawStack();
+
+/* ---------- Diagramme de navigation ---------- */
+const N={shell:[40,180,'MainShell','NavigationBar'],home:[280,40,'HomeScreen','Boutique'],fav:[280,140,'FavoritesScreen','Favoris'],cart:[280,240,'CartScreen','Panier'],prof:[280,340,'ProfileScreen','Profil'],
+ det:[560,90,'ProductDetailScreen','fiche + recos'],asst:[560,-70,'AssistantSheet','bottom sheet'],ai:[560,10,'AiAssistantScreen','chat Gemini + voix'],chk:[560,240,'CheckoutScreen','paiement'],ok:[800,240,'OrderSuccessScreen','confirmation']};
+const W=170,H=54;
+$('#nodes').innerHTML=Object.values(N).map(([x,y,t,s])=>`<g class="node"><rect x="${x}" y="${y}" width="${W}" height="${H}" rx="12"/><text x="${x+14}" y="${y+23}">${t}</text><text class="s" x="${x+14}" y="${y+42}">${s}</text></g>`).join('');
+const E=[['shell','home','onglet'],['shell','fav','onglet'],['shell','cart','onglet'],['shell','prof','onglet'],['home','det','push'],['home','asst','modal'],['home','ai','push'],['fav','det','push'],['cart','det','push'],['cart','chk','push'],['chk','ok','replace']];
+$('#edges').innerHTML=E.map(([a,b,l])=>{const A=N[a],B=N[b];const x1=A[0]+W,y1=A[1]+H/2,x2=B[0]-4,y2=B[1]+H/2,cx=(x1+x2)/2;
+ return `<path class="edge" marker-end="url(#ar)" d="M${x1} ${y1}C${cx} ${y1} ${cx} ${y2} ${x2} ${y2}"/>`+(a==='shell'?'':`<text class="lbl" text-anchor="middle" x="${cx}" y="${(y1+y2)/2-8}">${l}</text>`)}).join('')
+ +`<path class="edge" marker-end="url(#ar)" d="M${N.det[0]+W} ${N.det[1]+20}c60 0 60 34 0 34"/><text class="lbl" x="${N.det[0]+W+46}" y="${N.det[1]+42}">recos</text>`
+ +`<path class="edge" marker-end="url(#ar)" d="M${N.ai[0]+W/2} ${N.ai[1]+H}L${N.ai[0]+W/2} ${N.det[1]-4}"/><text class="lbl" x="${N.ai[0]+W/2+8}" y="${N.det[1]-8}">carte produit</text>`
+ +`<path class="edge" marker-end="url(#ar)" d="M${N.ok[0]+W/2} ${N.ok[1]+H}C${N.ok[0]+W/2} 420 ${N.shell[0]+W/2} 420 ${N.shell[0]+W/2} ${N.shell[1]+H+4}"/><text class="lbl" x="400" y="418">popUntil(isFirst) : retour à la boutique</text>`;
+
+/* ---------- Matrice écrans × providers ---------- */
+const P=['Catalog','Cart','Favorites','Orders','Theme','AiAssistant'];
+const M=[['MainShell','.ww...'],['HomeScreen','ww..r.'],['ProductDetailScreen','www...'],['FavoritesScreen','w.w...'],['CartScreen','.w.w..'],['CheckoutScreen','rw.w..'],['ProfileScreen','w..ww.'],['AssistantSheet','wr....'],['AiAssistantScreen','rw...w'],['OrderSuccessScreen','......']];
+$('#matrix').innerHTML=`<thead><tr><th>Écran</th>${P.map(p=>`<th>${p}Provider</th>`).join('')}</tr></thead><tbody>`+M.map(([s,m])=>`<tr><td>${s}</td>${[...m].map(c=>`<td>${c==='w'?'<span class="dot" title="écoute"></span>':c==='r'?'<span class="dot r" title="appelle"></span>':''}</td>`).join('')}</tr>`).join('')+'</tbody>';
+
+/* ---------- Classes ---------- */
+const C=[['Product',['int id, String title','String category, brand?','double price (DT)','double? rating','int stock','double discountPercentage','List<String> images','get inStock, lowStock','get hasDiscount, oldPrice','fromJson() / toJson()'],'immuable : copyWith(stock:)'],
+ ['CartItem',['Product product','int quantity','get lineTotal'],'1 CartItem → 1 Product'],
+ ['Order',['String id, DateTime date','List<CartItem> items','subtotal, discount, deliveryFee','double total','int pointsEarned','String paymentMethod'],'1 Order → * CartItem'],
+ ['OrderSummary',['subtotal, promoDiscount','loyaltyDiscount, deliveryFee','get total, pointsEarned','factory compute(items, …)'],'calculé depuis List<CartItem>'],
+ ['ChatMessage',['ChatRole role (user, assistant, error)','String text','List<int> productIds','List<String> actions','DateTime time'],'productIds → * Product (cartes)'],
+ ['Enums',['SortOption (5 tris)','AddResult (ajout panier)','LoyaltyTier (bronze, argent, or)','AssistantGoal','CatalogSource (api, local)','ChatRole'],'rendent les états explicites']];
+$('#classes').innerHTML=C.map(([n,f,r])=>`<div class="cls"><h4>${n}</h4><ul>${f.map(x=>`<li>${esc(x)}</li>`).join('')}<li class="rel">${esc(r)}</li></ul></div>`).join('');
+
+/* ---------- Simulateur (mêmes règles que pricing.dart) ---------- */
+const promos=[['Aucun',0],['BIENVENUE',.05],['IHEC10',.10],['FLUTTER20',.20]],tiers=[['Bronze',0],['Argent',.05],['Or',.10]];
+let pr=2,ti=0;const dt=v=>v.toFixed(2)+' DT';
+const seg=(el,arr,get,set)=>{el.innerHTML=arr.map(([l,r],i)=>`<button aria-pressed="${i===get()}" data-i="${i}">${l}${r?` −${Math.round(r*100)} %`:''}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(b){set(+b.dataset.i);calc()}}};
+function calc(){
+ const sub=+$('#sub').value,promo=sub*promos[pr][1],loy=(sub-promo)*tiers[ti][1],del=sub===0||sub>=300?0:7,total=sub-promo-loy+del,pts=Math.floor(total/10);
+ $('#subv').textContent=dt(sub);
+ seg($('#promo'),promos,()=>pr,v=>pr=v);seg($('#tier'),tiers,()=>ti,v=>ti=v);
+ $('#out').innerHTML=`<div class="row"><span>Sous-total</span><span>${dt(sub)}</span></div>`
+  +(promo?`<div class="row g"><span>Code ${promos[pr][0]}</span><span>− ${dt(promo)}</span></div>`:'')
+  +(loy?`<div class="row g"><span>Remise fidélité ${tiers[ti][0]}</span><span>− ${dt(loy)}</span></div>`:'')
+  +`<div class="row"><span>Livraison</span><span>${del?dt(del):'Offerte'}</span></div>`
+  +(sub<300?`<div class="bar"><i style="width:${sub/300*100}%"></i></div><small style="color:var(--mut)">Plus que ${dt(300-sub)} pour la livraison offerte</small>`:'')
+  +`<div class="row t"><span>Total</span><span>${dt(total)}</span></div><div class="pts">+${pts} points fidélité</div>`;
+}
+$('#sub').addEventListener('input',calc);calc();
+
+const R=[['Le stock est une limite dure','<span class="k">if</span> (!product.inStock) <span class="k">return</span> AddResult.outOfStock;\n<span class="k">if</span> (current >= product.stock)\n  <span class="k">return</span> AddResult.stockLimitReached;','CartProvider.add() renvoie un résultat explicite ; l\'interface affiche le bon message et grise le bouton. Après paiement, CatalogProvider.decrementStock() retire les quantités.'],
+ ['Recommandations par score','s += même catégorie ? 3 : 0;\ns += 2 * (1 - |Δprix| / prixMax);\ns += note / 5;\ns += catégorie favorite ? 1 : 0;','On exclut le produit lui-même et les ruptures, on trie par score et on garde les 6 meilleurs.'],
+ ['Assistant : algorithme glouton','candidats = en stock ∩ prix ≤ budget\ntrier par note (ou note / prix)\n<span class="k">pour</span> p <span class="k">dans</span> candidats :\n  <span class="k">si</span> p.prix ≤ reste <span class="k">et</span> ≤ 2 par catégorie\n    ajouter p','Variante simple du problème du sac à dos : rapide, lisible et suffisante pour un panier.'],
+ ['Filtres combinés','byCategory(products, cat)\n  → searchProducts(…, query)\n  → sortProducts(…, sort)','Trois fonctions pures enchaînées dans le getter visibleProducts. Le tri « Pertinence » garde l\'ordre de l\'API (List.sort n\'est pas stable en Dart).'],
+ ['Catalogue toujours disponible','<span class="k">try</span> { http.get(api).timeout(8 s) }\n<span class="k">catch</span> (_) {\n  <span class="k">return</span> CatalogResult(local, CatalogSource.local);\n}','Sans réseau, un bandeau « Mode hors ligne » apparaît avec un bouton Réessayer, et le tirer-pour-rafraîchir recharge l\'API.'],
+ ['Persistance sans plugin','<span class="k">import</span> <span class="c">\'storage_backend_io.dart\'</span>\n  <span class="k">if</span> (dart.library.js_interop)\n  <span class="c">\'storage_backend_web.dart\'</span>;','Même API pour tout le monde : fichier JSON dans le dossier privé de l\'app sur Android, localStorage sur le web.']];
+$('#rules').innerHTML=R.map(([t,c,d])=>`<div class="panel"><h3>${esc(t)}</h3><pre>${c}</pre><p style="margin-top:10px;color:var(--mut);font-size:15px">${esc(d)}</p></div>`).join('');
+
+/* ---------- Assistant IA ---------- */
+const EX=[['Français','Je cherche un smartphone à moins de 1500 DT, ajoute le mieux noté au panier',['search_products','add_to_cart'],'Répond en français, propose les modèles trouvés puis confirme l\'ajout.'],
+ ['تونسي','عندي 300 دينار، شنوة تنصحني نشري؟',['suggest_bundle_for_budget'],'Répond en derja ; « 300 دينار » devient un budget de 300 DT.'],
+ ['Arabizi','3aslema, n7eb parfum mte3 rjel ma ykounech ghali',['search_products'],'Traduit « parfum » en mot-clé anglais « fragrance / perfume » pour chercher.'],
+ ['English','Compare the two best rated perfumes',['search_products','compare_products'],'Answers in English with prices in DT.'],
+ ['Hors sujet','Écris-moi un poème sur Paris',[],'Refus poli en une phrase, puis une proposition liée à la boutique.']];
+let li=0;
+function drawChat(){
+ $('#lang').innerHTML=EX.map(([l],i)=>`<button aria-pressed="${i===li}" data-i="${i}">${esc(l)}</button>`).join('');
+ const [,q,calls,a]=EX[li];const rtl=/[؀-ۿ]/.test(q);
+ $('#chat').innerHTML=`<div class="msg u"${rtl?' dir="rtl"':''}>${esc(q)}</div>`
+  +`<div class="calls">${calls.length?calls.map(c=>`<code>${c}()</code>`).join(''):'<code>aucun outil</code>'}</div>`
+  +`<div class="msg a"><b>Comportement attendu :</b> ${esc(a)}</div>`;
+}
+$('#lang').onclick=e=>{const b=e.target.closest('button');if(b){li=+b.dataset.i;drawChat()}};drawChat();
+const AT=[['search_products','Recherche par mots-clés, catégorie, prix max, note min.'],['list_categories','Catégories disponibles.'],['get_product_details','Fiche complète d\'un produit.'],['compare_products','Tableau comparatif de 2 à 4 produits.'],['recommend_similar','Produits proches (même moteur de score).'],['suggest_bundle_for_budget','Meilleur panier pour un budget (algorithme glouton).'],['add_to_cart','Ajoute au panier, en respectant le stock.',1],['remove_from_cart','Retire du panier.',1],['view_cart','Contenu et total du panier.'],['view_favorites','Liste des favoris.'],['toggle_favorite','Ajoute ou retire un favori.',1],['get_loyalty_status','Points, niveau et remise fidélité.']];
+$('#aitools').innerHTML=AT.map(([n,d,w])=>`<div${w?' class="act"':''}><code>${n}</code>${esc(d)}</div>`).join('');
+const AR=[['Périmètre strict','STRICT SCOPE\n- You ONLY help with MiniShop: products,\n  cart, favorites, orders, loyalty...\n- For anything else, politely refuse\n  in ONE short sentence.','L\'instruction système fixe aussi la langue (celle de l\'utilisateur, y compris la derja), interdit d\'inventer des produits et rappelle les règles : livraison, codes promo, fidélité.'],
+ ['Clé API jamais dans le code','<span class="k">const</span> apiKey = String.fromEnvironment(\n  <span class="c">\'GEMINI_API_KEY\'</span>);\n<span class="c">// .\\run_gemini.ps1 → --dart-define</span>\nheaders: {<span class="c">\'x-goog-api-key\'</span>: apiKey}','Sans clé, l\'app fonctionne et l\'écran l\'explique. Les erreurs 401/403, 404 et 429 donnent un message clair et le tour est retiré de l\'historique pour pouvoir réessayer.'],
+ ['Voix sans plugin','MethodChannel(<span class="c">\'minishop/voice\'</span>)\n  listen(locale) → RecognizerIntent\n  speak(text)    → TextToSpeech\n<span class="c">// web : SpeechRecognition (js_interop)</span>','Même API Dart sur Android et sur le web grâce à un import conditionnel. La langue de dictée se choisit : fr-FR, ar-TN ou en-US.']];
+$('#airules').innerHTML=AR.map(([t,c,d])=>`<div class="panel"><h3>${esc(t)}</h3><pre>${c}</pre><p style="margin-top:10px;color:var(--mut);font-size:15px">${esc(d)}</p></div>`).join('');
+
+/* ---------- Outils ---------- */
+const T=[['Flutter','3.47','Framework UI multiplateforme : un seul code pour Android et le web.'],['Dart','3.13','Records, switch expressions, imports conditionnels, null safety.'],['Material 3','useMaterial3','ColorScheme.fromSeed(teal), NavigationBar, SearchBar, SegmentedButton.'],
+ ['provider','6.1.5','Gestion d\'état : MultiProvider, ChangeNotifier, watch / select / read.'],['http','1.6.0','Appel REST vers dummyjson.com avec timeout.'],['web','1.1.2','Accès à localStorage pour la persistance côté navigateur.'],
+ ['DummyJSON','API REST','Catalogue de 100 produits réalistes avec images, marques et remises.'],['Gemini API','gemini-2.5-flash','generateContent en REST avec function calling ; clé passée par --dart-define, envoyée dans l\'en-tête x-goog-api-key.'],['RecognizerIntent + TextToSpeech','Android natif','Dictée et lecture à voix haute via un MethodChannel Kotlin, sans plugin Flutter.'],['Web Speech API','navigateur','SpeechRecognition et speechSynthesis par js_interop pour la version web.'],['flutter_test','20 tests','Logique métier, widget, 6 tests de l\'assistant IA (boucle simulée, clé absente, quota) et 7 tests des 12 outils de l\'agent.'],['flutter_lints','6.0','Analyse statique : 0 problème dans lib/ et test/.'],
+ ['Android Studio','SDK + AVD','Émulateur Pixel 8a, Gradle 9.3 pour construire l\'APK de debug.'],['VS Code','éditeur','Édition Dart, extensions Flutter, terminal intégré.'],['adb','platform-tools','Captures d\'écran, tests de parcours et vérification des fichiers sauvegardés.'],['Microsoft Edge','web','Cible web : flutter build web compile la même application.']];
+$('#tools').innerHTML=T.map(([n,v,d])=>`<div class="tool"><b>${esc(n)}</b><small>${esc(v)}</small><p>${esc(d)}</p></div>`).join('');
+
+/* ---------- Vérifications ---------- */
+const K=[['check','<b>flutter analyze</b> : aucun problème dans lib/ et test/.'],['check','<b>flutter test</b> : 20 tests sur 20 réussis : logique métier, widget, 6 tests de l\'assistant IA et 7 tests des outils de l\'agent (chaque outil exécutable, budget jamais dépassé, ids inconnus, arguments en texte).'],
+ ['check','<b>Assistant IA, boucle agentique</b> : avec un client HTTP simulé, « recherche → ajout au panier → réponse » ajoute bien 2 articles ; la clé part dans l\'en-tête, jamais dans l\'URL.'],
+ ['check','<b>Assistant IA sur l\'émulateur</b> : écran, bandeau « clé absente », message d\'erreur propre et ouverture de la dictée Google en français vérifiés.'],
+ ['check','<b>Parcours complet sur l\'émulateur Pixel 8a</b> : catalogue API, favoris, panier, code promo, paiement, confirmation, profil.'],['check','<b>Stock</b> : 89 dans l\'API, 87 après une commande de 2 unités.'],
+ ['check','<b>Persistance</b> : après arrêt forcé et relance, thème sombre, favoris et panier sont restaurés.'],['check','<b>Calculs</b> : 224,88 DT − 10 % (22,49) + 7 DT de livraison = 209,39 DT, identique à l\'écran.'],
+ ['warn','<b>Limite</b> : le stock baisse en mémoire ; au prochain chargement de l\'API il revient à sa valeur d\'origine (pas de serveur propre).'],['warn','<b>Limite</b> : la réponse réelle de Gemini demande une clé personnelle (<code>run_gemini.ps1</code>) ; elle n\'a pas été testée avec une vraie clé dans ce rapport. La dictée en arabe dépend des langues installées sur le téléphone.'],
+ ['warn','<b>Limite</b> : paiement simulé et prix de l\'API convertis approximativement (1 USD ≈ 3 DT).']];
+$('#checks').innerHTML=K.map(([i,t])=>`<li class="${i}">${svg(i)}<span>${t}</span></li>`).join('');
+
+/* ---------- Téléphone 3D (Three.js) ---------- */
+const stage=$('#stage'),cv=$('#gl');
+function noGL(){stage.classList.add('nogl')}
+try{
+ if(!window.THREE||!cv.getContext('webgl'))throw 0;
+ const r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));
+ const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(32,1,.1,100);cam.position.set(0,0,13.5);
+ scene.add(new THREE.AmbientLight(0xbff5ec,.65));const key=new THREE.DirectionalLight(0xffffff,1);key.position.set(4,6,8);scene.add(key);
+ const rim=new THREE.PointLight(0x2fe0c8,1.6,30);rim.position.set(-5,-2,4);scene.add(rim);
+ const rr=(w,h,rad)=>{const s=new THREE.Shape(),x=-w/2,y=-h/2;s.moveTo(x+rad,y);s.lineTo(x+w-rad,y);s.quadraticCurveTo(x+w,y,x+w,y+rad);s.lineTo(x+w,y+h-rad);s.quadraticCurveTo(x+w,y+h,x+w-rad,y+h);s.lineTo(x+rad,y+h);s.quadraticCurveTo(x,y+h,x,y+h-rad);s.lineTo(x,y+rad);s.quadraticCurveTo(x,y,x+rad,y);return s};
+ const phone=new THREE.Group();scene.add(phone);
+ const body=new THREE.Mesh(new THREE.ExtrudeGeometry(rr(2.5,5.25,.42),{depth:.24,bevelEnabled:true,bevelThickness:.06,bevelSize:.06,bevelSegments:4,curveSegments:16}),new THREE.MeshStandardMaterial({color:0x0f1c1b,metalness:.7,roughness:.3}));
+ body.position.z=-.12;phone.add(body);
+ const sg=new THREE.ShapeGeometry(rr(2.3,5.1,.32),16);const pos=sg.attributes.position,uv=sg.attributes.uv;
+ for(let i=0;i<pos.count;i++)uv.setXY(i,(pos.getX(i)+1.15)/2.3,(pos.getY(i)+2.55)/5.1);
+ const screenMat=new THREE.MeshBasicMaterial({color:0xffffff});const screen=new THREE.Mesh(sg,screenMat);screen.position.z=.19;phone.add(screen);
+ const loader=new THREE.TextureLoader(),texFiles=['01_accueil','02_detail','04_assistant','05_panier','07_confirmation','08_profil','09_accueil_sombre'],tex=[];
+ texFiles.forEach((f,i)=>loader.load(`img/${f}.webp`,t=>{t.encoding=THREE.sRGBEncoding;t.anisotropy=4;tex[i]=t;if(i===0){screenMat.map=t;screenMat.needsUpdate=true}}));
+ const cols=[0x26a69a,0xffb300,0x80cbc4,0xff7043,0xffffff,0x00897b],items=[];
+ for(let i=0;i<11;i++){const g=i%3===0?new THREE.SphereGeometry(.28,24,16):i%3===1?new THREE.BoxGeometry(.48,.48,.48):new THREE.TorusGeometry(.26,.1,12,24);
+  const m=new THREE.Mesh(g,new THREE.MeshStandardMaterial({color:cols[i%cols.length],roughness:.35,metalness:.15}));
+  m.userData={a:i/11*Math.PI*2,rad:3.1+(i%3)*.55,y:(i%4-1.5)*1.35,s:.15+(i%5)*.03};scene.add(m);items.push(m)}
+ /* particules */
+ const pc=700,pp=new Float32Array(pc*3);for(let i=0;i<pc;i++){const rad=5+Math.random()*7,th=Math.random()*Math.PI*2,ph=Math.acos(2*Math.random()-1);pp.set([rad*Math.sin(ph)*Math.cos(th),rad*Math.cos(ph)*.7,rad*Math.sin(ph)*Math.sin(th)-3],i*3)}
+ const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.BufferAttribute(pp,3));
+ const stars=new THREE.Points(pg,new THREE.PointsMaterial({color:0x8fe6d7,size:.05,transparent:true,opacity:.75,depthWrite:false}));scene.add(stars);
+ /* lumière ambrée en orbite */
+ const orb=new THREE.PointLight(0xffb300,1.2,14);scene.add(orb);
+ const orbBall=new THREE.Mesh(new THREE.SphereGeometry(.07,12,8),new THREE.MeshBasicMaterial({color:0xffd166}));orb.add(orbBall);
+ /* panier 3D */
+ const cart3=new THREE.Group(),line=new THREE.LineBasicMaterial({color:0x5fd3c1}),steel=new THREE.MeshStandardMaterial({color:0x9fe8dc,metalness:.6,roughness:.3});
+ const basket=new THREE.BoxGeometry(1.5,.9,1);const bm=new THREE.Mesh(basket,new THREE.MeshStandardMaterial({color:0x26a69a,transparent:true,opacity:.18,depthWrite:false}));bm.position.y=.55;cart3.add(bm);
+ const edges=new THREE.LineSegments(new THREE.EdgesGeometry(basket),line);edges.position.y=.55;cart3.add(edges);
+ for(let k=-1;k<=1;k++){const g=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,1.5,6),steel);g.rotation.z=Math.PI/2;g.position.set(0,.55+k*.3,.5);cart3.add(g)}
+ const handle=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,1.1,10),steel);handle.rotation.x=Math.PI/2;handle.position.set(-.95,1.15,0);cart3.add(handle);
+ const post=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.7,8),steel);post.position.set(-.85,.85,0);post.rotation.z=.35;cart3.add(post);
+ [[-.55,.38],[.55,.38],[-.55,-.38],[.55,-.38]].forEach(([x,z])=>{const w=new THREE.Mesh(new THREE.TorusGeometry(.1,.04,8,16),new THREE.MeshStandardMaterial({color:0x10201e}));w.position.set(x,0,z);cart3.add(w)});
+ cart3.position.set(-2.6,-2.2,.8);cart3.scale.setScalar(.8);cart3.rotation.y=.6;scene.add(cart3);
+ const drop=new THREE.Mesh(new THREE.BoxGeometry(.32,.32,.32),new THREE.MeshStandardMaterial({color:0xffb300,roughness:.3}));cart3.add(drop);
+ /* anneau lumineux sous le téléphone */
+ const halo=new THREE.Mesh(new THREE.TorusGeometry(2.1,.02,8,90),new THREE.MeshBasicMaterial({color:0x2fe0c8,transparent:true,opacity:.6}));halo.rotation.x=Math.PI/2;halo.position.y=-2.95;scene.add(halo);
+ /* visite guidée caméra */
+ const tourBtn=$('#tour'),tourCap=$('#tourcap');
+ const W2=[[[0,0,13.5],[0,0,0],'Vue d\'ensemble'],[[5.5,1.5,7],[0,.3,0],'Le téléphone et son écran'],[[1.2,.5,7.2],[0,.3,0],'Gros plan sur l\'application'],[[-5.5,-.6,7.5],[-2.6,-1.8,.8],'Le panier se remplit'],[[0,7,9],[0,0,-1],'Les produits en orbite'],[[0,0,13.5],[0,0,0],'Retour']];
+ let touring=false,tourT0=0;const look=new THREE.Vector3(),tmpA=new THREE.Vector3(),tmpB=new THREE.Vector3();
+ const stopTour=()=>{touring=false;tourBtn.textContent='▶ Visite 3D';tourBtn.setAttribute('aria-pressed','false');tourCap.classList.remove('on');size();cam.lookAt(0,0,0)};
+ tourBtn.onclick=()=>{if(touring)return stopTour();touring=true;tourT0=performance.now();tourBtn.textContent='■ Arrêter la visite';tourBtn.setAttribute('aria-pressed','true')};
+ const tourStep=t=>{const seg=3200,el=(t-tourT0)/seg,i=Math.floor(el);if(i>=W2.length-1){stopTour();return}
+  let f=el-i;f=f<.5?4*f*f*f:1-Math.pow(-2*f+2,3)/2;const a=W2[i],b=W2[i+1];
+  cam.position.copy(tmpA.fromArray(a[0]).lerp(tmpB.fromArray(b[0]),f));look.copy(tmpA.fromArray(a[1]).lerp(tmpB.fromArray(b[1]),f));cam.lookAt(look);
+  const lab=f<.5?a[2]:b[2];if(tourCap.textContent!==lab)tourCap.textContent=lab;tourCap.classList.add('on')};
+ if(reduce)tourBtn.hidden=true;
+ let tx=0,ty=0,flip=0,flipAt=performance.now()+3200,ti2=0,swapped=false;
+ stage.addEventListener('pointermove',e=>{const b=stage.getBoundingClientRect();tx=((e.clientX-b.left)/b.width-.5)*.9;ty=((e.clientY-b.top)/b.height-.5)*.5});
+ stage.addEventListener('pointerleave',()=>{tx=0;ty=0});
+ const size=()=>{const w=stage.clientWidth,h=stage.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.position.z=w<520?15.5:13.5;cam.updateProjectionMatrix()};
+ const ro=new ResizeObserver(size);ro.observe(stage);size();
+ let visible=true;new IntersectionObserver(es=>{visible=es[0].isIntersecting}).observe(stage);
+ const loop=t=>{requestAnimationFrame(loop);if(!visible)return;
+  if(touring){flip=0;swapped=false;flipAt=t+2000}
+  if(!reduce&&!touring&&t>flipAt){flip=Math.min(1,flip+.025);if(flip>=.5&&!swapped){ti2=(ti2+1)%texFiles.length;if(tex[ti2]){screenMat.map=tex[ti2];screenMat.needsUpdate=true}swapped=true}
+   if(flip>=1){flip=0;swapped=false;flipAt=t+3400}}
+  const ease=flip<.5?2*flip*flip:1-Math.pow(-2*flip+2,2)/2;
+  phone.rotation.y+=((touring?0:-.35+tx)+ease*Math.PI*2-phone.rotation.y)*(flip?1:.06);
+  phone.rotation.x+=((ty*.6+.05)-phone.rotation.x)*.06;phone.position.y=reduce?0:Math.sin(t/1400)*.12;
+  if(!reduce){stars.rotation.y=t/60000;stars.rotation.x=Math.sin(t/20000)*.1;
+   orb.position.set(Math.cos(t/1800)*3.6,Math.sin(t/1300)*1.6,Math.sin(t/1800)*3.6);
+   cart3.rotation.y=.6+Math.sin(t/2500)*.35;cart3.position.y=-2.2+Math.sin(t/900)*.06;
+   const dp=(t%2600)/2600;drop.position.set(.1,dp<.7?3-dp/.7*2.5:.5+Math.sin((dp-.7)/.3*Math.PI)*.12,0);drop.rotation.set(dp*6,dp*4,0);
+   halo.scale.setScalar(1+Math.sin(t/700)*.04);halo.material.opacity=.45+Math.sin(t/700)*.2}
+  if(touring)tourStep(t);
+  items.forEach(m=>{const u=m.userData,a=u.a+(reduce?0:t/1000*u.s);m.position.set(Math.cos(a)*u.rad,u.y+Math.sin(a*2)*.2,Math.sin(a)*u.rad-1);m.rotation.x+=reduce?0:.01;m.rotation.y+=reduce?0:.013});
+  r.render(scene,cam)};
+ requestAnimationFrame(loop);
+}catch(e){noGL()}
+
+/* ---------- Animations au défilement ---------- */
+// barre de progression de lecture
+const prog=$('#prog');let ticking=false;
+const decos=[];
+function onScroll(){ticking=false;const h=document.documentElement;prog.style.transform=`scaleX(${scrollY/Math.max(1,h.scrollHeight-innerHeight)})`;
+ if(!reduce)decos.forEach(d=>{const r=d.parentElement.getBoundingClientRect();d.style.setProperty('--py',`${(r.top+r.height/2-innerHeight/2)*-d.dataset.k}px`)})}
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+// décors 3D en parallaxe (cubes et anneaux CSS)
+if(!reduce){
+ [['fonctions','cube',140,'6%','auto','-30px','auto',.18,28],['ia','ring',220,'auto','4%','40px','auto',.12,20],['ia','cube',90,'auto','12%','auto','60px',.25,22],
+  ['architecture','cube',170,'auto','5%','40px','auto',.15,34],['logique','ring',180,'3%','auto','auto','40px',.2,16],['outils','cube',110,'auto','8%','auto','30px',.22,24],['avant-apres','ring',150,'auto','6%','30px','auto',.16,22]]
+ .forEach(([id,k,sz,l,r,t,b,par,dur])=>{const host=document.getElementById(id);if(!host)return;const d=document.createElement('div');d.className='deco';d.setAttribute('aria-hidden','true');
+  Object.assign(d.style,{left:l,right:r,top:t,bottom:b});d.dataset.k=par;
+  d.innerHTML=k==='cube'?`<div class="cube" style="--s:${sz}px;--t:${dur}s">${'<i></i>'.repeat(6)}</div>`:`<div class="ring" style="--s:${sz}px;--t:${dur}s"></div>`;
+  host.prepend(d);decos.push(d)});
+}
+onScroll();
+// révélations 3D
+if(!reduce&&'IntersectionObserver' in window){
+ const sel='section h2,section .lead,.ba figure,.delta li,.feat,.ai-grid>.panel,.toolchips>div,.rules>.panel,.layer-info,.diag,.cls,.sim>.panel,.tool,.checks li,section>.wrap>h3';
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
+ const groups=new Map();
+ document.querySelectorAll(sel).forEach(el=>{if(el.closest('header'))return;const p=el.parentElement,n=groups.get(p)||0;groups.set(p,n+1);
+  el.style.setProperty('--d',`${Math.min(n,8)*.07}s`);el.classList.add('rv');io.observe(el)});
+}
+// compteurs animés des KPI
+document.querySelectorAll('.kpi b').forEach(b=>{const m=b.textContent.match(/^(\d+)(.*)$/);if(!m||reduce)return;const to=+m[1],rest=m[2];
+ const t0=performance.now()+300,dur=1600;b.textContent='0'+rest.replace(/\d+/,'0');
+ const step=t=>{const f=Math.max(0,Math.min(1,(t-t0)/dur)),e=1-Math.pow(1-f,3),v=Math.round(to*e);b.textContent=v+rest.replace(/\d+/,v);if(f<1)requestAnimationFrame(step)};requestAnimationFrame(step)});
+// paquets de données qui circulent sur le diagramme de navigation
+if(!reduce){const NS='http://www.w3.org/2000/svg';
+ document.querySelectorAll('#edges path.edge').forEach((p,i)=>{p.id='edge'+i;const c=document.createElementNS(NS,'circle');c.setAttribute('r','4.5');c.setAttribute('class','pk');
+  const am=document.createElementNS(NS,'animateMotion');am.setAttribute('dur',(2.4+(i%4)*.5)+'s');am.setAttribute('repeatCount','indefinite');am.setAttribute('begin',(i*.37)+'s');
+  const mp=document.createElementNS(NS,'mpath');mp.setAttribute('href','#edge'+i);am.appendChild(mp);c.appendChild(am);$('#edges').appendChild(c)});}
+// la boucle agentique s'illumine étape par étape
+const steps=[...document.querySelectorAll('.loop li')];
+if(!reduce&&steps.length){let k=0;let loopVis=false;new IntersectionObserver(es=>{loopVis=es[0].isIntersecting}).observe($('.loop'));
+ setInterval(()=>{if(!loopVis)return;steps.forEach((s,i)=>s.classList.toggle('on',i===k));k=(k+1)%steps.length},1300);}
+
+/* ---------- Navigation clavier entre sections (mode présentation) ---------- */
+const secs=[...document.querySelectorAll('header,section')];
+addEventListener('keydown',e=>{if(e.target.closest('input,#flow,button'))return;
+ if(e.key==='PageDown'||e.key==='PageUp'){const y=scrollY+80;let i=secs.findIndex(s=>s.offsetTop+s.offsetHeight>y);i=Math.max(0,Math.min(secs.length-1,i+(e.key==='PageDown'?1:-1)));secs[i].scrollIntoView({behavior:reduce?'auto':'smooth'});e.preventDefault()}});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,98 @@
+import '../models/product.dart';
+
+final List<Product> products = [
+  const Product(
+    id: 1,
+    title: 'Smartphone Nova X',
+    description: 'Écran 6,5 pouces, 128 Go, triple appareil photo.',
+    category: 'smartphones',
+    price: 899.00,
+    rating: 4.5,
+    stock: 12,
+  ),
+  const Product(
+    id: 2,
+    title: 'Ordinateur portable Air 14',
+    description: 'Ultra-léger, 16 Go de RAM, autonomie de 12 heures.',
+    category: 'laptops',
+    price: 1299.00,
+    rating: 4.7,
+    stock: 5,
+  ),
+  const Product(
+    id: 3,
+    title: 'Écouteurs sans fil',
+    description: 'Son stéréo, autonomie de 20 heures, étui de charge inclus.',
+    category: 'mobile-accessories',
+    price: 79.90,
+    rating: 4.2,
+    stock: 30,
+  ),
+  const Product(
+    id: 4,
+    title: 'Canapé deux places',
+    description: 'Design moderne, revêtement en tissu, confortable et durable.',
+    category: 'furniture',
+    price: 649.00,
+    stock: 2,
+  ),
+  const Product(
+    id: 5,
+    title: 'Lampe de chevet',
+    description: 'Design élégant, lumière douce, idéale pour la lecture.',
+    category: 'home-decoration',
+    price: 29.90,
+    rating: 3.9,
+    stock: 0,
+  ),
+  const Product(
+    id: 6,
+    title: 'café moulu 250 g',
+    description:
+        'Café 100% Arabica, torréfaction medium, parfumé et équilibré.',
+    category: 'groceries',
+    price: 12.50,
+    rating: 4.8,
+    stock: 50,
+  ),
+  // Produits ajoutés pour enrichir le mode hors ligne
+  const Product(
+    id: 7,
+    title: 'Montre connectée Pulse',
+    description:
+        'Suivi du sommeil, cardio et notifications, 7 jours d\'autonomie.',
+    category: 'mobile-accessories',
+    price: 249.00,
+    rating: 4.4,
+    stock: 8,
+    discountPercentage: 15,
+  ),
+  const Product(
+    id: 8,
+    title: 'Tablette Tab S 11"',
+    description: 'Écran 11 pouces, stylet inclus, parfaite pour prendre des notes en cours.',
+    category: 'tablets',
+    price: 1149.00,
+    rating: 4.6,
+    stock: 4,
+  ),
+  const Product(
+    id: 9,
+    title: 'Huile d\'olive extra vierge 1 L',
+    description: 'Huile d\'olive tunisienne pressée à froid.',
+    category: 'groceries',
+    price: 24.00,
+    rating: 4.9,
+    stock: 40,
+    discountPercentage: 10,
+  ),
+  const Product(
+    id: 10,
+    title: 'Bureau étudiant compact',
+    description:
+        'Bureau en bois clair avec tiroir, idéal pour les petites chambres.',
+    category: 'furniture',
+    price: 289.00,
+    stock: 6,
+  ),
+];
