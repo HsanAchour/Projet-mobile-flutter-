@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../providers/catalog_provider.dart';
 import '../providers/orders_provider.dart';
 import '../providers/theme_provider.dart';
-import '../services/product_service.dart';
 import '../utils/catalog_utils.dart';
 import '../utils/loyalty.dart';
 import '../utils/pricing.dart';
@@ -17,9 +15,6 @@ class ProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final orders = context.watch<OrdersProvider>();
     final themeMode = context.watch<ThemeProvider>().mode;
-    final source = context.select<CatalogProvider, CatalogSource?>(
-      (c) => c.source,
-    );
     final scheme = Theme.of(context).colorScheme;
     final text = Theme.of(context).textTheme;
     final spending = orders.spendingByCategory;
@@ -159,25 +154,6 @@ class ProfileScreen extends StatelessWidget {
             selected: {themeMode},
             onSelectionChanged: (s) =>
                 context.read<ThemeProvider>().setMode(s.first),
-          ),
-          const SizedBox(height: 20),
-          ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(
-              source == CatalogSource.api ? Icons.cloud_done : Icons.cloud_off,
-            ),
-            title: const Text('Source du catalogue'),
-            subtitle: Text(
-              source == CatalogSource.api
-                  ? 'API dummyjson.com (en ligne)'
-                  : 'Données locales (hors ligne)',
-            ),
-          ),
-          const ListTile(
-            contentPadding: EdgeInsets.zero,
-            leading: Icon(Icons.school_outlined),
-            title: Text('MiniShop • Projet Flutter'),
-            subtitle: Text('IHEC Carthage — 3e année BI'),
           ),
         ],
       ),

@@ -55,19 +55,35 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final orders = context.read<OrdersProvider>();
     final navigator = Navigator.of(context);
 
+    final shownTotal = cart
+        .summary(loyaltyRate: orders.tier.discountRate)
+        .total;
+
     setState(() => _processing = true);
     await Future.delayed(
       const Duration(milliseconds: 1600),
     ); // « appel bancaire »
     if (!mounted) return;
 
-    // Vérification finale du stock avant validation
+    // Vérification finale du stock et des prix : on ne facture jamais un
+    // montant différent de celui affiché sur le bouton.
     cart.syncWithCatalog(catalog.byId);
-    if (cart.isEmpty) {
+    final summary = cart.summary(loyaltyRate: orders.tier.discountRate);
+    if (cart.isEmpty || (summary.total - shownTotal).abs() > 0.005) {
       setState(() => _processing = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          behavior: SnackBarBehavior.floating,
+          content: Text(
+            cart.isEmpty
+                ? 'Ces produits ne sont plus disponibles.'
+                : 'Le panier a changé (stock ou prix) : vérifiez le nouveau '
+                      'total avant de payer.',
+          ),
+        ),
+      );
       return;
     }
-    final summary = cart.summary(loyaltyRate: orders.tier.discountRate);
     final tierBefore = orders.tier;
     final order = orders.placeOrder(
       items: cart.items,
@@ -84,6 +100,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           newTier: orders.tier != tierBefore ? orders.tier : null,
         ),
       ),
+      result: true, // prévient le panier que la commande est passée
     );
   }
 

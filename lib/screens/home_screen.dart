@@ -5,6 +5,7 @@ import '../models/product.dart';
 import '../providers/cart_provider.dart';
 import '../providers/catalog_provider.dart';
 import '../providers/theme_provider.dart';
+import '../services/product_service.dart';
 import '../utils/catalog_utils.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/product_tile.dart';
@@ -91,14 +92,17 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
+      // compact et entre les deux colonnes : la version large, à droite,
+      // masquait le prix et le bouton d'ajout au panier
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
+      floatingActionButton: FloatingActionButton.small(
         heroTag: 'ai',
+        tooltip: 'Assistant IA',
         onPressed: () => Navigator.push(
           context,
           MaterialPageRoute(builder: (_) => const AiAssistantScreen()),
         ),
-        icon: const Icon(Icons.auto_awesome),
-        label: const Text('Assistant IA'),
+        child: const Icon(Icons.auto_awesome),
       ),
       body: Column(
         children: [
@@ -164,7 +168,9 @@ class _HomeScreenState extends State<HomeScreen> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      'Mode hors ligne : catalogue local',
+                      catalog.source == CatalogSource.cache
+                          ? 'Hors ligne : dernier catalogue enregistré'
+                          : 'Hors ligne : catalogue réduit',
                       style: TextStyle(color: scheme.onTertiaryContainer),
                     ),
                   ),

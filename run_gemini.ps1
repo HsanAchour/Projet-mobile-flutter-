@@ -6,7 +6,7 @@
 #   $env:GEMINI_API_KEY = "votre_cle"      # une fois par terminal
 #   .\run_gemini.ps1                       # émulateur Android par défaut
 #   .\run_gemini.ps1 -Device edge          # version web dans Edge
-#   .\run_gemini.ps1 -Model gemini-2.5-pro # autre modèle Gemini
+#   .\run_gemini.ps1 -Model gemini-3.5-flash # autre modèle Gemini
 param(
     [string]$Device = "emulator-5554",
     [string]$Model = ""

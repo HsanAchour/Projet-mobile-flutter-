@@ -29,11 +29,21 @@ Future<String?> readValue(String key) async {
   }
 }
 
-Future<void> writeValue(String key, String value) async {
+/// Dernière écriture en cours pour chaque clé : deux écritures rapprochées
+/// (taps rapides sur « + ») se suivent au lieu de se mélanger dans le fichier.
+final Map<String, Future<void>> _pending = {};
+
+Future<void> writeValue(String key, String value) => _pending[key] =
+    (_pending[key] ?? Future<void>.value()).then((_) => _write(key, value));
+
+Future<void> _write(String key, String value) async {
   try {
     final f = _fileFor(key);
     await f.parent.create(recursive: true);
-    await f.writeAsString(value, flush: true);
+    // fichier temporaire puis renommage : jamais de fichier à moitié écrit
+    final tmp = File('${f.path}.tmp');
+    await tmp.writeAsString(value, flush: true);
+    await tmp.rename(f.path);
   } catch (_) {
     // La persistance est un « plus » : une erreur ne doit pas bloquer l'app.
   }

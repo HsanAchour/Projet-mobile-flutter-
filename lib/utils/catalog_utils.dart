@@ -66,16 +66,36 @@ String sortLabel(SortOption option) {
   }
 }
 
-/// Recherche insensible à la casse dans le titre, la marque et la catégorie.
+/// Minuscules, sans accents ni variantes de lettres arabes : « Épicerie » et
+/// « epicerie » deviennent identiques.
+String foldText(String text) {
+  const from = 'àáâäãåçèéêëìíîïñòóôöõùúûüýÿœæأإآىة';
+  const to = [
+    'a', 'a', 'a', 'a', 'a', 'a', 'c', 'e', 'e', 'e', 'e', 'i', 'i', 'i', //
+    'i', 'n', 'o', 'o', 'o', 'o', 'o', 'u', 'u', 'u', 'u', 'y', 'y', 'oe',
+    'ae', 'ا', 'ا', 'ا', 'ي', 'ه',
+  ];
+  final out = StringBuffer();
+  for (final ch in text.toLowerCase().split('')) {
+    final i = from.indexOf(ch);
+    out.write(i < 0 ? ch : to[i]);
+  }
+  return out.toString();
+}
+
+/// Recherche dans le titre, la marque et la catégorie, sans tenir compte de la
+/// casse ni des accents. Tous les mots tapés doivent être présents.
 List<Product> searchProducts(List<Product> products, String query) {
-  final q = query.trim().toLowerCase();
-  if (q.isEmpty) return products;
+  final words = foldText(query.trim()).split(RegExp(r'\s+'));
+  if (words.first.isEmpty) return products;
   return [
     for (final p in products)
-      if (p.title.toLowerCase().contains(q) ||
-          (p.brand ?? '').toLowerCase().contains(q) ||
-          p.category.toLowerCase().contains(q) ||
-          categoryLabel(p.category).toLowerCase().contains(q))
+      if (words.every(
+        foldText(
+          '${p.title} ${p.brand ?? ''} ${p.category} '
+          '${categoryLabel(p.category)}',
+        ).contains,
+      ))
         p,
   ];
 }

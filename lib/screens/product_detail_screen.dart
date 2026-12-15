@@ -31,7 +31,10 @@ class _ProductDetailScreenState extends State<ProductDetailScreen> {
     final catalog = context.watch<CatalogProvider>();
     final product = catalog.byId(widget.productId);
     if (product == null) {
-      return const Scaffold(body: Center(child: Text('Produit introuvable')));
+      return Scaffold(
+        appBar: AppBar(), // garde la flèche de retour
+        body: const Center(child: Text('Produit introuvable')),
+      );
     }
     final scheme = Theme.of(context).colorScheme;
     final inCart = context.select<CartProvider, int>(

@@ -9,8 +9,16 @@ class GeminiConfig {
   static const apiKey = String.fromEnvironment('GEMINI_API_KEY');
   static const model = String.fromEnvironment(
     'GEMINI_MODEL',
-    defaultValue: 'gemini-2.5-flash',
+    defaultValue: 'gemini-3.5-flash-lite',
   );
+
+  /// Modèles essayés si celui demandé n'existe plus ou est fermé à cette clé
+  /// (Google réserve par exemple gemini-2.5-flash aux anciens comptes).
+  static const fallbackModels = [
+    'gemini-3.5-flash-lite',
+    'gemini-flash-lite-latest',
+    'gemini-2.5-flash',
+  ];
   static bool get isConfigured => apiKey.isNotEmpty;
 }
 
@@ -27,7 +35,8 @@ class GeminiException implements Exception {
 class GeminiFunctionCall {
   final String name;
   final Map<String, dynamic> args;
-  const GeminiFunctionCall(this.name, this.args);
+  final String? id; // à renvoyer avec le résultat quand Gemini en donne un
+  const GeminiFunctionCall(this.name, this.args, [this.id]);
 }
 
 /// Réponse d'un tour : soit du texte, soit des appels d'outils.
@@ -44,17 +53,22 @@ class GeminiTurn {
 /// Pas de SDK ni de plugin : un simple POST JSON avec le package http.
 class GeminiService {
   final String apiKey;
-  final String model;
+  String get model => _model;
+  String _model;
   final http.Client _client;
   final Duration timeout;
+
+  /// Attentes avant chaque nouvelle tentative quand Gemini est surchargé.
+  final List<Duration> retryDelays;
 
   GeminiService({
     String? apiKey,
     String? model,
     http.Client? client,
     this.timeout = const Duration(seconds: 40),
+    this.retryDelays = const [Duration(seconds: 1), Duration(seconds: 3)],
   }) : apiKey = apiKey ?? GeminiConfig.apiKey,
-       model = model ?? GeminiConfig.model,
+       _model = model ?? GeminiConfig.model,
        _client = client ?? http.Client();
 
   bool get isConfigured => apiKey.isNotEmpty;
@@ -67,9 +81,6 @@ class GeminiService {
     if (!isConfigured) {
       throw const GeminiException('Clé API Gemini manquante');
     }
-    final uri = Uri.parse(
-      'https://generativelanguage.googleapis.com/v1beta/models/$model:generateContent',
-    );
     final body = {
       'systemInstruction': {
         'parts': [
@@ -80,22 +91,39 @@ class GeminiService {
       'tools': [
         {'functionDeclarations': functionDeclarations},
       ],
-      'generationConfig': {'temperature': 0.4, 'maxOutputTokens': 1024},
+      'generationConfig': {'temperature': 0.4, 'maxOutputTokens': 4096},
     };
-    final http.Response res;
-    try {
-      res = await _client
-          .post(
-            uri,
-            headers: {
-              'Content-Type': 'application/json',
-              'x-goog-api-key': apiKey, // en en-tête, jamais dans l'URL
-            },
-            body: jsonEncode(body),
-          )
-          .timeout(timeout);
-    } catch (e) {
-      throw GeminiException('Connexion impossible à Gemini ($e)');
+    final payload = jsonEncode(body);
+    final untried = [
+      for (final m in GeminiConfig.fallbackModels)
+        if (m != _model) m,
+    ];
+    late http.Response res;
+    for (var attempt = 0; ;) {
+      try {
+        res = await _client
+            .post(
+              Uri.parse(
+                'https://generativelanguage.googleapis.com/v1beta/models/$_model:generateContent',
+              ),
+              headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': apiKey, // en en-tête, jamais dans l'URL
+              },
+              body: payload,
+            )
+            .timeout(timeout);
+      } catch (_) {
+        throw const GeminiException('connexion impossible, vérifiez Internet.');
+      }
+      if (res.statusCode == 404 && untried.isNotEmpty) {
+        _model = untried.removeAt(0); // modèle fermé : on passe au suivant
+        continue;
+      }
+      // 500 / 503 : surcharge passagère, on retente un peu plus tard
+      final overloaded = res.statusCode == 500 || res.statusCode == 503;
+      if (!overloaded || attempt >= retryDelays.length) break;
+      await Future<void>.delayed(retryDelays[attempt++]);
     }
     final json = _decode(res);
     if (res.statusCode != 200) {
@@ -122,6 +150,7 @@ class GeminiService {
           GeminiFunctionCall(
             fc['name'] as String,
             Map<String, dynamic>.from(fc['args'] as Map? ?? const {}),
+            fc['id'] as String?,
           ),
         );
       } else if (p['text'] is String && p['thought'] != true) {

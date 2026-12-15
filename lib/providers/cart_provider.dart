@@ -99,10 +99,14 @@ class CartProvider extends ChangeNotifier {
       if (!fresh.inStock) {
         _items.remove(entry.key);
       } else {
-        _items[entry.key] = CartItem(
-          product: fresh,
-          quantity: entry.value.quantity.clamp(1, fresh.stock),
-        );
+        final old = entry.value;
+        final quantity = old.quantity.clamp(1, fresh.stock);
+        if (quantity == old.quantity &&
+            fresh.price == old.product.price &&
+            fresh.stock == old.product.stock) {
+          continue; // déjà à jour
+        }
+        _items[entry.key] = CartItem(product: fresh, quantity: quantity);
       }
       changed = true;
     }

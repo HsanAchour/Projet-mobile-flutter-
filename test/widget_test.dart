@@ -95,4 +95,43 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Mes favoris (1)'), findsOneWidget);
   });
+
+  testWidgets('achat complet : total exact puis retour à la boutique', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1080, 2400);
+    tester.view.devicePixelRatio = 2.625;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MyApp(
+        storage: MemoryStorageService(),
+        productService: LocalProductService(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Ajout rapide au panier').first);
+    await tester.pumpAndSettle();
+    // laisse disparaître le message « ajouté », posé sur le bouton Commander
+    await tester.pump(const Duration(seconds: 3));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Panier').first);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Commander • 899.00 DT'));
+    await tester.pumpAndSettle();
+
+    final fields = find.byType(TextFormField);
+    await tester.enterText(fields.at(0), 'Test Client');
+    await tester.enterText(fields.at(1), '20 123 456');
+    await tester.enterText(fields.at(2), 'Rue de Carthage 12');
+    await tester.tap(find.text('Payer 899.00 DT'));
+    await tester.pumpAndSettle(const Duration(seconds: 2));
+
+    expect(find.text('Commande confirmée !'), findsOneWidget);
+    expect(find.text('899.00 DT'), findsOneWidget);
+    await tester.tap(find.text('Retour à la boutique'));
+    await tester.pumpAndSettle();
+    expect(find.text('MiniShop'), findsOneWidget);
+    expect(find.text('Votre panier est vide'), findsNothing);
+  });
 }

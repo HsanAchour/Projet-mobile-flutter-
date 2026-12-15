@@ -2,14 +2,25 @@ import 'package:flutter/foundation.dart';
 
 import '../models/cart_item.dart';
 import '../models/product.dart';
+import '../services/catalog_rag.dart';
 import '../services/product_service.dart';
+import '../services/storage_service.dart';
 import '../utils/catalog_utils.dart' as utils;
 import '../utils/catalog_utils.dart' show SortOption;
 
 /// État du catalogue : chargement, filtres (catégorie, recherche, tri) et stock.
 class CatalogProvider extends ChangeNotifier {
+  static const _soldKey = 'sold';
   final ProductService _service;
-  CatalogProvider(this._service);
+  final StorageService? _storage;
+  CatalogProvider(this._service, [this._storage]);
+
+  /// Quantités déjà achetées par produit. L'API renvoie toujours le stock
+  /// d'origine : on les retire à chaque chargement.
+  Map<int, int> _sold = {};
+
+  /// Index de recherche (RAG), reconstruit à chaque chargement du catalogue.
+  CatalogIndex _index = CatalogIndex(const []);
 
   List<Product> _products = [];
   bool _isLoading = false;
@@ -21,7 +32,7 @@ class CatalogProvider extends ChangeNotifier {
   List<Product> get products => _products;
   bool get isLoading => _isLoading;
   CatalogSource? get source => _source;
-  bool get isOffline => _source == CatalogSource.local;
+  bool get isOffline => _source != null && _source != CatalogSource.api;
   String? get selectedCategory => _selectedCategory;
   String get query => _query;
   SortOption get sort => _sort;
@@ -33,9 +44,24 @@ class CatalogProvider extends ChangeNotifier {
     var list = _selectedCategory == null
         ? _products
         : utils.byCategory(_products, _selectedCategory!);
-    list = utils.searchProducts(list, _query);
+    final exact = utils.searchProducts(list, _query);
+    if (exact.isEmpty) {
+      // aucun titre ne correspond : recherche par le sens (« téléphone »)
+      final ids = {for (final p in list) p.id};
+      list = [
+        for (final p in retrieve(_query, limit: 60))
+          if (ids.contains(p.id)) p,
+      ];
+    } else {
+      list = exact;
+    }
     return utils.sortProducts(list, _sort);
   }
+
+  /// Produits les plus pertinents pour une phrase libre (RAG).
+  List<Product> retrieve(String query, {int limit = 12}) => [
+    for (final hit in _index.search(query, limit: limit)) ?byId(hit.productId),
+  ];
 
   Product? byId(int id) {
     for (final p in _products) {
@@ -48,7 +74,20 @@ class CatalogProvider extends ChangeNotifier {
     _isLoading = true;
     notifyListeners();
     final result = await _service.fetchProducts();
-    _products = result.products;
+    final sold = await _storage?.readJson(_soldKey);
+    if (sold is Map) {
+      _sold = {
+        for (final e in sold.entries)
+          int.parse('${e.key}'): (e.value as num).toInt(),
+      };
+    }
+    _products = [
+      for (final p in result.products)
+        _sold.containsKey(p.id)
+            ? p.copyWith(stock: (p.stock - _sold[p.id]!).clamp(0, p.stock))
+            : p,
+    ];
+    _index = CatalogIndex(_products);
     _source = result.source;
     if (_selectedCategory != null && !categories.contains(_selectedCategory)) {
       _selectedCategory = null;
@@ -81,6 +120,10 @@ class CatalogProvider extends ChangeNotifier {
             ? p.copyWith(stock: (p.stock - bought[p.id]!).clamp(0, p.stock))
             : p,
     ];
+    bought.forEach((id, qty) => _sold[id] = (_sold[id] ?? 0) + qty);
+    _storage?.writeJson(_soldKey, {
+      for (final e in _sold.entries) '${e.key}': e.value,
+    });
     notifyListeners();
   }
 }

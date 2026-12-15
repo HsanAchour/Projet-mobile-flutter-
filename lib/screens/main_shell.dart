@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/cart_provider.dart';
+import '../providers/catalog_provider.dart';
 import '../providers/favorites_provider.dart';
 import 'cart_screen.dart';
 import 'favorites_screen.dart';
@@ -19,6 +20,26 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _index = 0;
+  late final CatalogProvider _catalog;
+  late final CartProvider _cart;
+
+  @override
+  void initState() {
+    super.initState();
+    // Le panier enregistré garde une copie des produits : on l'aligne sur le
+    // catalogue (prix, stock) dès que l'un ou l'autre change.
+    _catalog = context.read<CatalogProvider>()..addListener(_syncCart);
+    _cart = context.read<CartProvider>()..addListener(_syncCart);
+  }
+
+  @override
+  void dispose() {
+    _catalog.removeListener(_syncCart);
+    _cart.removeListener(_syncCart);
+    super.dispose();
+  }
+
+  void _syncCart() => _cart.syncWithCatalog(_catalog.byId);
 
   void _goTo(int i) => setState(() => _index = i);
 

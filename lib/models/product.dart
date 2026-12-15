@@ -14,6 +14,7 @@ class Product {
   final String? brand;
   final double discountPercentage; // remise affichée (0 = pas de promo)
   final List<String> images;
+  final List<String> tags; // étiquettes de l'API, utiles à la recherche
 
   const Product({
     required this.id,
@@ -27,6 +28,7 @@ class Product {
     this.brand,
     this.discountPercentage = 0,
     this.images = const [],
+    this.tags = const [],
   });
 
   bool get inStock => stock > 0; // un getter : se lit comme un attribut
@@ -42,8 +44,8 @@ class Product {
 
   String get formattedPrice => '${price.toStringAsFixed(2)} DT';
 
-  Product copyWith({int? stock}) => Product(
-    id: id,
+  Product copyWith({int? id, int? stock}) => Product(
+    id: id ?? this.id,
     title: title,
     description: description,
     category: category,
@@ -54,6 +56,7 @@ class Product {
     brand: brand,
     discountPercentage: discountPercentage,
     images: images,
+    tags: tags,
   );
 
   /// Construit un produit à partir du JSON (API ou stockage local).
@@ -69,6 +72,7 @@ class Product {
     brand: json['brand'] as String?,
     discountPercentage: ((json['discountPercentage'] ?? 0) as num).toDouble(),
     images: [for (final i in (json['images'] ?? const []) as List) '$i'],
+    tags: [for (final t in (json['tags'] ?? const []) as List) '$t'],
   );
 
   Map<String, dynamic> toJson() => {
@@ -83,5 +87,6 @@ class Product {
     'brand': brand,
     'discountPercentage': discountPercentage,
     'images': images,
+    'tags': tags,
   };
 }

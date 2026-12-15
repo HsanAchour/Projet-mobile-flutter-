@@ -102,21 +102,11 @@ class _AiAssistantScreenState extends State<AiAssistantScreen> {
   @override
   Widget build(BuildContext context) {
     final ai = context.watch<AiAssistantProvider>();
-    final scheme = Theme.of(context).colorScheme;
     final messages = ai.messages;
 
     return Scaffold(
       appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text('Mini • Assistant IA'),
-            Text(
-              'Gemini • ${ai.modelName}',
-              style: TextStyle(fontSize: 12, color: scheme.onSurfaceVariant),
-            ),
-          ],
-        ),
+        title: const Text('Mini • Assistant IA'),
         actions: [
           if (_voice.isSupported)
             PopupMenuButton<String>(
@@ -396,6 +386,10 @@ class _Bubble extends StatelessWidget {
       ),
       child: SelectableText(
         message.text,
+        // le texte arabe s'affiche de droite à gauche
+        textDirection: RegExp('[\u0600-\u06FF]').hasMatch(message.text)
+            ? TextDirection.rtl
+            : TextDirection.ltr,
         style: TextStyle(
           color: isUser
               ? scheme.onPrimary
@@ -425,7 +419,6 @@ class _Bubble extends StatelessWidget {
                 ],
               ),
             ),
-          // Directionality auto : le texte arabe s'affiche de droite à gauche
           Row(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.end,

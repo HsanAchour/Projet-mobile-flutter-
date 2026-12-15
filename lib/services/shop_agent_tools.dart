@@ -47,8 +47,9 @@ class ShopAgentTools {
     {
       'name': 'search_products',
       'description':
-          'Search the MiniShop catalog. Product titles are in English: translate the user\'s words '
-          'to English keywords. All filters are optional. Prices are in Tunisian dinars (DT).',
+          'Search the whole MiniShop catalog (all products). Product titles are in English: prefer English '
+          'keywords. Use it for filters (price, rating, category) or when the catalog context is not enough. '
+          'All filters are optional. Prices are in Tunisian dinars (DT).',
       'parameters': {
         'type': 'object',
         'properties': {
@@ -72,7 +73,7 @@ class ShopAgentTools {
           },
           'limit': {
             'type': 'integer',
-            'description': 'Max results, default 6, max 10',
+            'description': 'Max results, default 8, max 20',
           },
         },
       },
@@ -214,30 +215,20 @@ class ShopAgentTools {
     switch (name) {
       case 'search_products':
         var list = catalog.products;
-        final category = args['category'] as String?;
-        if (category != null && category.isNotEmpty) {
+        final category = '${args['category'] ?? ''}'.trim();
+        var query = '${args['query'] ?? ''}'.trim();
+        if (catalog.categories.contains(category)) {
           list = byCategory(list, category);
+        } else if (category.isNotEmpty) {
+          // catégorie inventée par le modèle : on s'en sert comme mot-clé
+          query = '$query $category'.trim();
         }
-        final query = (args['query'] as String?) ?? '';
-        if (query.trim().isNotEmpty) {
-          // chaque mot doit correspondre (recherche « ET »), puis repli « OU »
-          final words = query
-              .toLowerCase()
-              .split(RegExp(r'\s+'))
-              .where((w) => w.length > 1);
-          final all = list
-              .where(
-                (p) => words.every((w) => searchProducts([p], w).isNotEmpty),
-              )
-              .toList();
-          list = all.isNotEmpty
-              ? all
-              : list
-                    .where(
-                      (p) =>
-                          words.any((w) => searchProducts([p], w).isNotEmpty),
-                    )
-                    .toList();
+        if (query.isNotEmpty) {
+          final ids = {for (final p in list) p.id};
+          list = [
+            for (final p in catalog.retrieve(query, limit: 60))
+              if (ids.contains(p.id)) p,
+          ];
         }
         final maxP = _num(args['max_price']), minP = _num(args['min_price']);
         final minR = _num(args['min_rating']);
@@ -255,12 +246,13 @@ class ShopAgentTools {
           'rating' => SortOption.rating,
           _ => SortOption.pertinence,
         });
-        final limit = (_int(args['limit']) ?? 6).clamp(1, 10);
+        final limit = (_int(args['limit']) ?? 8).clamp(1, 20);
         final found = list.take(limit).toList();
         return ToolResult(
           {
             'count': list.length,
             'products': [for (final p in found) _brief(p)],
+            if (found.isEmpty) 'hint': 'No match. Relax the filters or try another keyword or category.',
           },
           productIds: [for (final p in found) p.id],
           label:
@@ -351,9 +343,9 @@ class ShopAgentTools {
         final s = suggestBundle(
           catalog.products,
           budget: budget,
-          category: (args['category'] as String?)?.isEmpty ?? true
-              ? null
-              : args['category'] as String,
+          category: catalog.categories.contains(args['category'])
+              ? args['category'] as String
+              : null,
           goal: args['goal'] == 'most_items'
               ? AssistantGoal.mostItems
               : AssistantGoal.bestRated,

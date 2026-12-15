@@ -78,6 +78,11 @@ class _CartScreenState extends State<CartScreen> {
                       ),
                     ),
                     onSubmitted: (_) => _applyPromo(cart),
+                    onChanged: (_) {
+                      if (_promoError != null) {
+                        setState(() => _promoError = null);
+                      }
+                    },
                   )
                 else
                   Card(
@@ -109,10 +114,15 @@ class _CartScreenState extends State<CartScreen> {
                   ),
                   icon: const Icon(Icons.lock_outline),
                   label: Text('Commander • ${formatDt(summary.total)}'),
-                  onPressed: () => Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const CheckoutScreen()),
-                  ),
+                  onPressed: () async {
+                    final ordered = await Navigator.push<bool>(
+                      context,
+                      MaterialPageRoute(builder: (_) => const CheckoutScreen()),
+                    );
+                    // commande passée : « Retour à la boutique » doit ouvrir
+                    // la boutique, pas le panier vide
+                    if (ordered == true) widget.onBrowse?.call();
+                  },
                 ),
               ),
             ),
@@ -149,6 +159,7 @@ class _CartLine extends StatelessWidget {
           ..showSnackBar(
             SnackBar(
               behavior: SnackBarBehavior.floating,
+              persist: false, // sinon un SnackBar avec action reste affiché
               content: Text('${p.title} retiré du panier'),
               action: SnackBarAction(
                 label: 'Annuler',

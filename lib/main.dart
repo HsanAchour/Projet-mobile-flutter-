@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:provider/provider.dart';
 
 import 'providers/ai_assistant_provider.dart';
@@ -65,8 +66,10 @@ class MyApp extends StatelessWidget {
       providers: [
         ChangeNotifierProvider(create: (_) => ThemeProvider(storage)..load()),
         ChangeNotifierProvider(
-          create: (_) =>
-              CatalogProvider(productService ?? ProductService())..load(),
+          create: (_) => CatalogProvider(
+            productService ?? ProductService(storage: storage),
+            storage,
+          )..load(),
         ),
         ChangeNotifierProvider(create: (_) => CartProvider(storage)..load()),
         ChangeNotifierProvider(
@@ -90,6 +93,10 @@ class MyApp extends StatelessWidget {
         builder: (context) => MaterialApp(
           title: 'MiniShop',
           debugShowCheckedModeBanner: false,
+          // textes système (Retour, Copier, Coller…) en français
+          locale: const Locale('fr'),
+          supportedLocales: const [Locale('fr')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
           theme: _theme(Brightness.light),
           darkTheme: _theme(Brightness.dark),
           themeMode: context.watch<ThemeProvider>().mode,
