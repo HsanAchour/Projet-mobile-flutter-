@@ -29,8 +29,8 @@ p{margin:0 0 12px}.lead{font-size:17px;color:var(--mut);max-width:68ch}
 nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--deep) 94%,transparent);backdrop-filter:blur(8px);color:#e6fffa}
 nav .wrap{display:flex;align-items:center;gap:18px;padding:10px max(5vw,16px)}
 nav b{font-family:Sora;font-size:18px;white-space:nowrap;flex:none}
-.scroll{overflow-x:auto;display:flex;gap:4px;scrollbar-width:none}.scroll a{flex:none}
-nav a{color:#b9efe6;text-decoration:none;font-size:14px;padding:10px 10px;border-radius:8px;white-space:nowrap}
+.scroll{overflow-x:auto;display:flex;gap:1px;scrollbar-width:none}.scroll a{flex:none}
+nav a{color:#b9efe6;text-decoration:none;font-size:14px;padding:10px 8px;border-radius:8px;white-space:nowrap}
 nav a:hover,nav a:focus-visible{background:#0e4a43;color:#fff;outline:none}
 .hero{background:radial-gradient(1200px 600px at 75% 40%,#0b5a50 0%,var(--deep) 60%);color:#eafffb;padding-top:clamp(28px,4vw,56px);padding-bottom:0}
 .hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:center}
@@ -115,6 +115,13 @@ pre .k{color:#ffcc66}pre .c{color:#7fa8a0}
 .checks{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:10px}
 .checks li{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
 .checks svg{flex:none;width:22px;height:22px;color:#2e7d32}.checks .warn svg{color:#e08600}
+/* équipe et téléchargement */
+.team{display:grid;grid-template-columns:repeat(2,minmax(0,300px));gap:28px;margin-top:28px}
+.team figure{margin:0;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.team img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover}
+.team figcaption{padding:16px 18px 18px;color:var(--mut);font-size:15px}.team figcaption b{display:block;font:700 20px/1.25 Sora;color:var(--ink);margin-bottom:4px}
+.dl{display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:0 28px;margin-top:8px;border-radius:99px;background:var(--amber);color:#3b2a00;font:700 18px Sora;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.dl svg{width:24px;height:24px}.dl:hover{transform:translateY(-2px);box-shadow:0 14px 30px #0004}.dl:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
 /* assistant IA */
 .ai-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;margin-top:24px;align-items:start}
 .loop{list-style:none;counter-reset:st;padding:0;margin:12px 0 0;display:grid;gap:10px}
@@ -158,25 +165,25 @@ nav{position:sticky}
 footer{background:var(--deep);color:#a9dcd3;padding:36px max(5vw,16px);font-size:14px}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 @media(max-width:900px){.hero .wrap,.arch,.sim,.ai-grid{grid-template-columns:1fr}.ba{grid-template-columns:auto auto}.ba ul{grid-column:1/-1}.iso{height:440px}}
-@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ba img{width:140px}
+@media(max-width:600px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.ba img{width:140px}.team{gap:12px}.team figcaption{padding:12px;font-size:14px}.team figcaption b{font-size:16px}
  .iso{height:auto;perspective:none;display:block}.stack{transform:none;width:auto;height:auto;display:grid;gap:8px}.plate{position:static;transform:none!important;min-height:64px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}.rv{opacity:1;transform:none}.deco{display:none}}
 </style>
 </head>
 <body>
 <nav><div class="wrap"><b>MiniShop</b><div class="scroll">
-<a href="#avant-apres">Avant / après</a><a href="#fonctions">Fonctionnalités</a><a href="#ia">Assistant IA</a><a href="#galerie">Écrans</a><a href="#architecture">Architecture</a><a href="#relations">Relations</a><a href="#logique">Logique métier</a><a href="#outils">Outils</a><a href="#qualite">Qualité</a>
+<a href="#equipe">Équipe</a><a href="#avant-apres">Avant / après</a><a href="#fonctions">Fonctionnalités</a><a href="#ia">Assistant IA</a><a href="#galerie">Écrans</a><a href="#architecture">Architecture</a><a href="#relations">Relations</a><a href="#logique">Logique métier</a><a href="#outils">Outils</a><a href="#qualite">Qualité</a><a href="#telecharger">Télécharger</a>
 </div></div><div id="prog"></div></nav>
 
 <header class="band hero" id="top"><div class="wrap">
  <div>
   <h1>MiniShop<span>Une boutique mobile Flutter complète, du catalogue au paiement</span></h1>
-  <p>Parti de l'atelier (6 produits, une grille, une fiche produit), MiniShop est devenu une vraie application e-commerce : catalogue en ligne, panier géré par Provider, favoris et historique persistants, thème sombre, assistant d'achat, programme de fidélité et un <b>assistant IA agentique Gemini</b> multilingue, à l'écrit comme à la voix.</p>
+  <p>Parti de l'atelier (6 produits, une grille, une fiche produit), MiniShop est devenu une vraie application e-commerce : catalogue en ligne, panier géré par Provider, favoris et historique persistants, thème sombre, assistant d'achat, programme de fidélité et un <b>assistant IA agentique</b> multilingue, relié à tout le catalogue par un RAG, à l'écrit comme à la voix.</p>
   <div class="kpis">
-   <div class="kpi"><b>100</b><small>produits via l'API</small></div>
+   <div class="kpi"><b>194</b><small>produits via l'API</small></div>
    <div class="kpi"><b>10</b><small>écrans et panneaux</small></div>
    <div class="kpi"><b>6</b><small>providers d'état</small></div>
-   <div class="kpi"><b>20/20</b><small>tests réussis</small></div>
+   <div class="kpi"><b>54/54</b><small>tests réussis</small></div>
   </div>
  </div>
  <div class="stage" id="stage" aria-label="Téléphone 3D affichant les écrans de MiniShop">
@@ -188,6 +195,15 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
  </div>
 </div></header>
 
+<section class="band alt" id="equipe"><div class="wrap">
+ <h2>L'équipe</h2>
+ <p class="lead">MiniShop a été réalisé par deux étudiants de 3e année BI à l'IHEC Carthage.</p>
+ <div class="team">
+  <figure><img src="img/equipe_hassan_achour.webp" alt="Portrait de Hassan Achour"><figcaption><b>Hassan Achour</b>Étudiant en 3e année BI</figcaption></figure>
+  <figure><img src="img/equipe_walid_sahebettaba.webp" alt="Portrait de Walid Sahebettaba"><figcaption><b>Walid Sahebettaba</b>Étudiant en 3e année BI</figcaption></figure>
+ </div>
+</div></section>
+
 <section class="band" id="avant-apres"><div class="wrap">
  <h2>De l'atelier au projet</h2>
  <p class="lead">Le TP 3 posait les bases (modèle <code>Product</code>, grille, filtres par catégorie, fiche produit). Le projet garde ce socle et le transforme en application complète.</p>
@@ -195,12 +211,12 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
   <figure><img src="img/tp3_avant.webp" alt="MiniShop à la fin du TP 3" loading="lazy"><figcaption>Avant : TP 3</figcaption></figure>
   <figure><img src="img/01_accueil.webp" alt="MiniShop version projet" loading="lazy"><figcaption>Après : projet</figcaption></figure>
   <ul class="delta">
-   <li><b>Données :</b> 6 produits codés en dur → 100 produits de <code>dummyjson.com</code>, avec repli hors ligne.</li>
+   <li><b>Données :</b> 6 produits codés en dur → les 194 produits de <code>dummyjson.com</code>, consultables aussi hors ligne.</li>
    <li><b>État :</b> <code>setState</code> local → 6 <code>ChangeNotifier</code> partagés avec Provider.</li>
    <li><b>Panier :</b> un SnackBar → panier réel, quantités, codes promo, paiement simulé.</li>
-   <li><b>Mémoire :</b> tout s'efface → favoris, panier, thème et commandes conservés.</li>
+   <li><b>Mémoire :</b> tout s'efface → favoris, panier, thème, commandes, stock et catalogue conservés.</li>
    <li><b>Navigation :</b> 2 écrans → barre à 4 onglets, 10 écrans et panneaux.</li>
-   <li><b>IA :</b> aucune → un agent Gemini qui cherche, compare et remplit le panier, en français, en arabe ou en anglais.</li>
+   <li><b>IA :</b> aucune → un agent qui connaît tout le catalogue, cherche, compare et remplit le panier, en français, en arabe ou en anglais.</li>
   </ul>
  </div>
 </div></section>
@@ -213,19 +229,22 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 
 <section class="band" id="ia"><div class="wrap">
  <h2>Assistant IA agentique « Mini »</h2>
- <p class="lead">Un chat branché sur <b>Gemini</b> (API REST, <i>function calling</i>) qui ne parle que de MiniShop. Il comprend la langue de l'utilisateur, appelle de vraies fonctions de l'app (catalogue, panier, favoris, fidélité) et affiche les produits trouvés en cartes cliquables. On peut écrire ou dicter sa demande.</p>
+ <p class="lead">Un chat branché sur <b>Gemini</b> (API REST, <i>function calling</i>) et sur tout le catalogue grâce à un <b>RAG</b>, qui ne parle que de MiniShop. Il comprend la langue de l'utilisateur, appelle de vraies fonctions de l'app (catalogue, panier, favoris, fidélité) et affiche les produits trouvés en cartes cliquables. On peut écrire ou dicter sa demande.</p>
  <div class="ai-grid">
   <div class="panel">
    <h3>La boucle agentique</h3>
    <ol class="loop">
     <li>L'utilisateur écrit ou dicte sa demande (micro → reconnaissance vocale du système).</li>
-    <li><code>AiAssistantProvider</code> envoie l'historique, l'instruction système et les 12 déclarations d'outils à Gemini.</li>
+    <li><b>RAG :</b> <code>CatalogIndex</code> trouve, sur le téléphone, les 12 fiches produits les plus proches de la question.</li>
+    <li><code>AiAssistantProvider</code> envoie la question avec ces fiches, l'historique, l'instruction système et les 12 déclarations d'outils à Gemini.</li>
     <li>Gemini répond par du texte ou par des <code>functionCall</code> (ex. <code>search_products</code>).</li>
     <li><code>ShopAgentTools.execute()</code> agit dans l'app via les providers et renvoie un <code>functionResponse</code> JSON.</li>
     <li class="back">On relance Gemini avec ces résultats, jusqu'à 6 tours au maximum.</li>
     <li>Réponse finale : bulle de texte, actions réalisées, cartes produits, et lecture à voix haute en option.</li>
    </ol>
-<pre><span class="k">for</span> (step = 0; step &lt; 6; step++) {
+<pre>sheets = catalog.retrieve(question);   <span class="c">// RAG : 12 fiches</span>
+history.add(question + sheets);
+<span class="k">for</span> (step = 0; step &lt; 6; step++) {
   turn = <span class="k">await</span> gemini.generate(history, tools);
   <span class="k">if</span> (turn.calls.isEmpty) <span class="k">break</span>;   <span class="c">// réponse texte</span>
   <span class="k">for</span> (call <span class="k">in</span> turn.calls)
@@ -240,6 +259,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
    <p class="note">Les outils indiqués sont ceux que l'agent doit appeler selon son instruction système. La boucle « recherche → ajout au panier » est vérifiée par un test automatisé avec une réponse Gemini simulée.</p>
   </div>
  </div>
+ <h3 style="margin-top:36px">Le RAG : répondre à livre ouvert</h3>
+ <p class="lead" style="font-size:15px"><i>Retrieval-Augmented Generation</i> : on n'entraîne pas le modèle sur nos produits, on lui donne les bonnes fiches au moment de la question. Un prix change ? Dès que le catalogue est rechargé, les réponses suivent.</p>
+ <div class="rules" id="ragrules"></div>
  <h3 style="margin-top:36px">Les 12 outils de l'agent</h3>
  <p class="lead" style="font-size:15px">Bordure orange : l'outil modifie l'état de l'app, et l'agent ne l'appelle que sur demande explicite. L'agent ne peut pas payer : la commande se termine dans l'onglet Panier.</p>
  <div class="toolchips" id="aitools"></div>
@@ -304,6 +326,12 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
  <ul class="checks" id="checks"></ul>
 </div></section>
 
+<section class="band alt" id="telecharger"><div class="wrap">
+ <h2>Télécharger l'application</h2>
+ <p class="lead">Essayez MiniShop sur votre téléphone Android (7.0 ou plus récent). Le fichier est sur Google Drive : téléchargez-le, ouvrez-le, puis autorisez l'installation quand Android le demande.</p>
+ <a class="dl" href="https://drive.google.com/file/d/1udT0vZ6tLC_T8F3if9uQn2MYw_MwT1e8/view?usp=sharing" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>Télécharger MiniShop (APK)</a>
+</div></section>
+
 <footer><div class="wrap"><span>MiniShop · Projet de développement mobile Flutter · IHEC Carthage, 3e année BI</span><span>Flutter 3.47 · Dart 3.13 · Material 3</span></div></footer>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -331,7 +359,7 @@ const svg=(n,cls='')=>`<svg class="${cls}" viewBox="0 0 24 24" fill="none" strok
 
 /* ---------- Galerie (données) ---------- */
 const shots=[
- ['01_accueil','Accueil','Recherche, tri, catégories en français, badges promo et étoiles à la demi-unité. 100 produits chargés depuis l\'API.'],
+ ['01_accueil','Accueil','Recherche, tri, catégories en français, badges promo et étoiles à la demi-unité. 194 produits chargés depuis l\'API.'],
  ['01b_accueil_actions','Favoris et ajout rapide','Le cœur et le bouton panier de chaque carte agissent directement ; un SnackBar confirme.'],
  ['02_detail','Fiche produit','Animation Hero depuis la grille, prix barré, état du stock, marque et « Vous aimerez aussi ».'],
  ['03_detail_ajout','Ajout avec quantité','Le sélecteur est borné par le stock restant ; la puce indique ce qui est déjà au panier.'],
@@ -347,27 +375,29 @@ const shots=[
  ['09_accueil_sombre','Thème sombre','Material 3 généré depuis la couleur teal, en clair comme en sombre ; le choix est mémorisé.'],
  ['10_favoris_sombre','Onglet Favoris','Les favoris survivent à la fermeture de l\'application.'],
  ['11_persistance','Après redémarrage','Application forcée à l\'arrêt puis relancée : thème, favoris et panier sont toujours là.'],
- ['12_recherche','Recherche','Filtre instantané sur le titre, la marque et la catégorie, combiné aux catégories et au tri.'],
- ['13_stock_apres_commande','Stock mis à jour','Powder Canister : 89 en stock dans l\'API, 87 après la commande de 2 unités.'],
- ['14_ia_accueil','Assistant IA','Suggestions multilingues, choix de la langue de dictée, lecture à voix haute. Sans clé, un bandeau explique comment la fournir.'],
+ ['12_recherche','Recherche','« telephone », sans accent, trouve les smartphones : si aucun titre ne correspond, la recherche passe par l\'index RAG et ses synonymes.'],
+ ['18_hors_ligne','Mode hors ligne','Sans réseau, les 194 produits du dernier chargement restent consultables ; un bandeau le signale et propose de réessayer.'],
+ ['13_stock_apres_commande','Stock mis à jour','Powder Canister : 89 en stock dans l\'API, 87 après la commande de 2 unités. Les ventes sont conservées au redémarrage.'],
+ ['14_ia_accueil','Assistant IA','Suggestions multilingues, choix de la langue de dictée, lecture à voix haute.'],
+ ['17_ia_reponse','Réponse de Mini','Vraie réponse à « Je cherche un smartphone à moins de 1500 DT » : les cartes sont les produits cités, avec leur prix du catalogue.'],
  ['15_ia_sans_cle','Sans clé API','L\'app reste utilisable : la demande s\'affiche avec un message clair au lieu d\'un plantage, et aucun appel réseau n\'est fait.'],
  ['16_ia_micro','Dictée vocale','Le micro ouvre la reconnaissance vocale Google dans la langue choisie ; le texte reconnu est envoyé à l\'agent.']];
 const idx=Object.fromEntries(shots.map((s,i)=>[s[0],i]));
 
 /* ---------- Fonctionnalités ---------- */
 const feats=[
- ['cloud','Catalogue en ligne','100 produits chargés depuis dummyjson.com (http), prix convertis en DT. Sans réseau : repli automatique sur le catalogue local.','01_accueil'],
+ ['cloud','Catalogue en ligne','Les 194 produits de dummyjson.com (http), prix convertis en DT. Sans réseau : le dernier catalogue enregistré reste consultable.','01_accueil'],
  ['cart','Panier avec Provider','Quantités bornées par le stock, suppression par glissement avec annulation, total recalculé en direct.','05_panier'],
  ['heart','Favoris persistants','Un seul FavoritesProvider partagé : la grille, la fiche et l\'onglet Favoris restent synchronisés.','10_favoris_sombre'],
- ['search','Recherche et tri','Recherche plein texte, 5 tris (pertinence, prix, note, nom) et filtres de catégories combinables.','12_recherche'],
+ ['search','Recherche et tri','Recherche sans accents, synonymes (« telephone » → smartphones), 5 tris (pertinence, prix, note, nom) et filtres de catégories combinables.','12_recherche'],
  ['moon','Thème clair / sombre','Material 3 à partir de la couleur teal, mode clair, sombre ou système, mémorisé.','09_accueil_sombre'],
  ['motion','Animations','Hero grille → fiche, apparition décalée des cartes, cœur qui rebondit, transitions de page, coche élastique.','02_detail'],
  ['lock','Paiement simulé','Formulaire validé, 3 modes de paiement, récapitulatif avec promo, fidélité et livraison.','06_paiement'],
- ['box','Gestion du stock','Badges « Plus que N » et « Rupture », bouton grisé, stock décrémenté après chaque commande.','13_stock_apres_commande'],
+ ['box','Gestion du stock','Badges « Plus que N » et « Rupture », bouton grisé, stock décrémenté après chaque commande et conservé au redémarrage.','13_stock_apres_commande'],
  ['star','Recommandations','« Vous aimerez aussi » : score basé sur la catégorie, la proximité de prix, la note et vos favoris.','02_detail'],
  ['spark','Assistant d\'achat','Donnez un budget : un algorithme glouton compose le meilleur panier (mieux notés ou maximum d\'articles).','04_assistant',true],
  ['trophy','Club fidélité','1 point par 10 DT ; niveaux Bronze, Argent (-5 %) et Or (-10 %) avec remise automatique.','07_confirmation',true],
- ['bot','Assistant IA Gemini','Agent multilingue (français, arabe, tunisien, anglais) qui cherche, compare, conseille et remplit le panier. Texte ou voix.','14_ia_accueil',true],
+ ['bot','Assistant IA « Mini »','Agent multilingue (français, arabe, tunisien, anglais) qui connaît les 194 produits grâce au RAG, compare, conseille et remplit le panier. Texte ou voix.','17_ia_reponse',true],
  ['chart','Tableau de bord d\'achats','Indicateurs et dépenses par catégorie : un clin d\'œil à la Business Intelligence.','08_profil']];
 $('#feats').innerHTML=feats.map(([i,t,d,s,orig])=>`<button class="feat" data-shot="${s}" aria-label="${esc(t)} : voir l'écran"><span class="card3d"><span class="face front">${svg(i)}<h3>${esc(t)}${orig?'<span class="tag">idée originale</span>':''}</h3><p>${esc(d)}</p><em>Survolez : aperçu 3D</em></span><span class="face back"><img src="img/${s}.webp" alt="" loading="lazy"><span><b>${esc(t)}</b><em>Voir dans la galerie →</em></span></span></span></button>`).join('');
 
@@ -399,10 +429,10 @@ document.querySelectorAll('.feat').forEach(b=>{
 
 /* ---------- Architecture isométrique ---------- */
 const layers=[
- ['screens/','Présentation','#00695c','9 fichiers d\'écrans : MainShell (onglets), accueil, fiche, panier, paiement, confirmation, favoris, profil, assistant budget (bottom sheet) et assistant IA (chat). Ils lisent l\'état avec context.watch / select et déclenchent des actions avec context.read.',['main_shell','home_screen','product_detail_screen','cart_screen','checkout_screen','order_success_screen','favorites_screen','profile_screen','assistant_sheet','ai_assistant_screen']],
+ ['screens/','Présentation','#00695c','10 fichiers d\'écrans : MainShell (onglets), accueil, fiche, panier, paiement, confirmation, favoris, profil, assistant budget (bottom sheet) et assistant IA (chat). Ils lisent l\'état avec context.watch / select et déclenchent des actions avec context.read.',['main_shell','home_screen','product_detail_screen','cart_screen','checkout_screen','order_success_screen','favorites_screen','profile_screen','assistant_sheet','ai_assistant_screen']],
  ['widgets/','Composants réutilisables','#00897b','Briques sans logique métier : carte produit avec badges, image réseau + Hero avec icône de secours, étoiles, bouton favori animé, sélecteur de quantité, état vide illustré.',['product_tile','product_image','rating_stars','favorite_button','quantity_selector','empty_state']],
  ['providers/','État partagé','#26a69a','6 ChangeNotifier fournis par MultiProvider dans main.dart (AiAssistantProvider porte la boucle agentique). Ils gardent l\'état, appliquent les règles et appellent notifyListeners() pour reconstruire les écrans abonnés.',['catalog_provider','cart_provider','favorites_provider','orders_provider','theme_provider','ai_assistant_provider']],
- ['services/ + utils/','Accès aux données et règles','#c77700','Services : ProductService (HTTP + repli local), StorageService (JSON, import conditionnel), GeminiService (REST), ShopAgentTools (outils de l\'agent) et VoiceService (canal natif Android / Web Speech). Utils : fonctions pures et testables (tri, recherche, recommandations, prix, fidélité, assistant).',['product_service','storage_service','gemini_service','shop_agent_tools','voice_service','catalog_utils','pricing','loyalty','shopping_assistant']],
+ ['services/ + utils/','Accès aux données et règles','#c77700','Services : ProductService (HTTP, puis catalogue enregistré, puis local), CatalogIndex (RAG), StorageService (JSON, import conditionnel), GeminiService (REST), ShopAgentTools (outils de l\'agent) et VoiceService (canal natif Android / Web Speech). Utils : fonctions pures et testables (tri, recherche, recommandations, prix, fidélité, assistant).',['product_service','catalog_rag','storage_service','gemini_service','shop_agent_tools','voice_service','catalog_utils','pricing','loyalty','shopping_assistant']],
  ['models/ + data/','Données','#5d4037','Classes immuables Product, CartItem, Order, ChatMessage avec fromJson / toJson, et les 10 produits locaux de secours.',['product','cart_item','order','chat_message','products_data']]];
 let on=2;
 function drawStack(){
@@ -416,7 +446,7 @@ addEventListener('resize',drawStack);drawStack();
 
 /* ---------- Diagramme de navigation ---------- */
 const N={shell:[40,180,'MainShell','NavigationBar'],home:[280,40,'HomeScreen','Boutique'],fav:[280,140,'FavoritesScreen','Favoris'],cart:[280,240,'CartScreen','Panier'],prof:[280,340,'ProfileScreen','Profil'],
- det:[560,90,'ProductDetailScreen','fiche + recos'],asst:[560,-70,'AssistantSheet','bottom sheet'],ai:[560,10,'AiAssistantScreen','chat Gemini + voix'],chk:[560,240,'CheckoutScreen','paiement'],ok:[800,240,'OrderSuccessScreen','confirmation']};
+ det:[560,90,'ProductDetailScreen','fiche + recos'],asst:[560,-70,'AssistantSheet','bottom sheet'],ai:[560,10,'AiAssistantScreen','chat RAG + voix'],chk:[560,240,'CheckoutScreen','paiement'],ok:[800,240,'OrderSuccessScreen','confirmation']};
 const W=170,H=54;
 $('#nodes').innerHTML=Object.values(N).map(([x,y,t,s])=>`<g class="node"><rect x="${x}" y="${y}" width="${W}" height="${H}" rx="12"/><text x="${x+14}" y="${y+23}">${t}</text><text class="s" x="${x+14}" y="${y+42}">${s}</text></g>`).join('');
 const E=[['shell','home','onglet'],['shell','fav','onglet'],['shell','cart','onglet'],['shell','prof','onglet'],['home','det','push'],['home','asst','modal'],['home','ai','push'],['fav','det','push'],['cart','det','push'],['cart','chk','push'],['chk','ok','replace']];
@@ -428,16 +458,16 @@ $('#edges').innerHTML=E.map(([a,b,l])=>{const A=N[a],B=N[b];const x1=A[0]+W,y1=A
 
 /* ---------- Matrice écrans × providers ---------- */
 const P=['Catalog','Cart','Favorites','Orders','Theme','AiAssistant'];
-const M=[['MainShell','.ww...'],['HomeScreen','ww..r.'],['ProductDetailScreen','www...'],['FavoritesScreen','w.w...'],['CartScreen','.w.w..'],['CheckoutScreen','rw.w..'],['ProfileScreen','w..ww.'],['AssistantSheet','wr....'],['AiAssistantScreen','rw...w'],['OrderSuccessScreen','......']];
+const M=[['MainShell','rww...'],['HomeScreen','ww..r.'],['ProductDetailScreen','www...'],['FavoritesScreen','w.w...'],['CartScreen','.w.w..'],['CheckoutScreen','rw.w..'],['ProfileScreen','...ww.'],['AssistantSheet','wr....'],['AiAssistantScreen','rw...w'],['OrderSuccessScreen','......']];
 $('#matrix').innerHTML=`<thead><tr><th>Écran</th>${P.map(p=>`<th>${p}Provider</th>`).join('')}</tr></thead><tbody>`+M.map(([s,m])=>`<tr><td>${s}</td>${[...m].map(c=>`<td>${c==='w'?'<span class="dot" title="écoute"></span>':c==='r'?'<span class="dot r" title="appelle"></span>':''}</td>`).join('')}</tr>`).join('')+'</tbody>';
 
 /* ---------- Classes ---------- */
-const C=[['Product',['int id, String title','String category, brand?','double price (DT)','double? rating','int stock','double discountPercentage','List<String> images','get inStock, lowStock','get hasDiscount, oldPrice','fromJson() / toJson()'],'immuable : copyWith(stock:)'],
+const C=[['Product',['int id, String title','String category, brand?','double price (DT)','double? rating','int stock','double discountPercentage','List<String> images, tags','get inStock, lowStock','get hasDiscount, oldPrice','fromJson() / toJson()'],'immuable : copyWith(id:, stock:)'],
  ['CartItem',['Product product','int quantity','get lineTotal'],'1 CartItem → 1 Product'],
  ['Order',['String id, DateTime date','List<CartItem> items','subtotal, discount, deliveryFee','double total','int pointsEarned','String paymentMethod'],'1 Order → * CartItem'],
  ['OrderSummary',['subtotal, promoDiscount','loyaltyDiscount, deliveryFee','get total, pointsEarned','factory compute(items, …)'],'calculé depuis List<CartItem>'],
  ['ChatMessage',['ChatRole role (user, assistant, error)','String text','List<int> productIds','List<String> actions','DateTime time'],'productIds → * Product (cartes)'],
- ['Enums',['SortOption (5 tris)','AddResult (ajout panier)','LoyaltyTier (bronze, argent, or)','AssistantGoal','CatalogSource (api, local)','ChatRole'],'rendent les états explicites']];
+ ['Enums',['SortOption (5 tris)','AddResult (ajout panier)','LoyaltyTier (bronze, argent, or)','AssistantGoal','CatalogSource (api, cache, local)','ChatRole'],'rendent les états explicites']];
 $('#classes').innerHTML=C.map(([n,f,r])=>`<div class="cls"><h4>${n}</h4><ul>${f.map(x=>`<li>${esc(x)}</li>`).join('')}<li class="rel">${esc(r)}</li></ul></div>`).join('');
 
 /* ---------- Simulateur (mêmes règles que pricing.dart) ---------- */
@@ -457,18 +487,18 @@ function calc(){
 }
 $('#sub').addEventListener('input',calc);calc();
 
-const R=[['Le stock est une limite dure','<span class="k">if</span> (!product.inStock) <span class="k">return</span> AddResult.outOfStock;\n<span class="k">if</span> (current >= product.stock)\n  <span class="k">return</span> AddResult.stockLimitReached;','CartProvider.add() renvoie un résultat explicite ; l\'interface affiche le bon message et grise le bouton. Après paiement, CatalogProvider.decrementStock() retire les quantités.'],
+const R=[['Le stock est une limite dure','<span class="k">if</span> (!product.inStock) <span class="k">return</span> AddResult.outOfStock;\n<span class="k">if</span> (current >= product.stock)\n  <span class="k">return</span> AddResult.stockLimitReached;','CartProvider.add() renvoie un résultat explicite ; l\'interface affiche le bon message et grise le bouton. Après paiement, CatalogProvider.decrementStock() retire les quantités et les enregistre. Si le total ou le stock change pendant le paiement, celui-ci s\'arrête et prévient l\'utilisateur.'],
  ['Recommandations par score','s += même catégorie ? 3 : 0;\ns += 2 * (1 - |Δprix| / prixMax);\ns += note / 5;\ns += catégorie favorite ? 1 : 0;','On exclut le produit lui-même et les ruptures, on trie par score et on garde les 6 meilleurs.'],
  ['Assistant : algorithme glouton','candidats = en stock ∩ prix ≤ budget\ntrier par note (ou note / prix)\n<span class="k">pour</span> p <span class="k">dans</span> candidats :\n  <span class="k">si</span> p.prix ≤ reste <span class="k">et</span> ≤ 2 par catégorie\n    ajouter p','Variante simple du problème du sac à dos : rapide, lisible et suffisante pour un panier.'],
- ['Filtres combinés','byCategory(products, cat)\n  → searchProducts(…, query)\n  → sortProducts(…, sort)','Trois fonctions pures enchaînées dans le getter visibleProducts. Le tri « Pertinence » garde l\'ordre de l\'API (List.sort n\'est pas stable en Dart).'],
- ['Catalogue toujours disponible','<span class="k">try</span> { http.get(api).timeout(8 s) }\n<span class="k">catch</span> (_) {\n  <span class="k">return</span> CatalogResult(local, CatalogSource.local);\n}','Sans réseau, un bandeau « Mode hors ligne » apparaît avec un bouton Réessayer, et le tirer-pour-rafraîchir recharge l\'API.'],
+ ['Filtres combinés','byCategory(products, cat)\n  → searchProducts(…, query)\n  → sortProducts(…, sort)','Trois fonctions pures enchaînées dans le getter visibleProducts. Si aucun titre ne correspond, l\'index RAG prend le relais. Le tri « Pertinence » garde l\'ordre de l\'API (List.sort n\'est pas stable en Dart).'],
+ ['Catalogue toujours disponible','<span class="k">try</span> { http.get(api).timeout(8 s) }\n<span class="k">catch</span> (_) {\n  <span class="c">// 1. dernier catalogue enregistré</span>\n  <span class="c">// 2. sinon, 10 produits locaux</span>\n}','Sans réseau, les 194 produits restent là. Un bandeau « Hors ligne » apparaît avec un bouton Réessayer, et le tirer-pour-rafraîchir recharge l\'API.'],
  ['Persistance sans plugin','<span class="k">import</span> <span class="c">\'storage_backend_io.dart\'</span>\n  <span class="k">if</span> (dart.library.js_interop)\n  <span class="c">\'storage_backend_web.dart\'</span>;','Même API pour tout le monde : fichier JSON dans le dossier privé de l\'app sur Android, localStorage sur le web.']];
 $('#rules').innerHTML=R.map(([t,c,d])=>`<div class="panel"><h3>${esc(t)}</h3><pre>${c}</pre><p style="margin-top:10px;color:var(--mut);font-size:15px">${esc(d)}</p></div>`).join('');
 
 /* ---------- Assistant IA ---------- */
 const EX=[['Français','Je cherche un smartphone à moins de 1500 DT, ajoute le mieux noté au panier',['search_products','add_to_cart'],'Répond en français, propose les modèles trouvés puis confirme l\'ajout.'],
  ['تونسي','عندي 300 دينار، شنوة تنصحني نشري؟',['suggest_bundle_for_budget'],'Répond en derja ; « 300 دينار » devient un budget de 300 DT.'],
- ['Arabizi','3aslema, n7eb parfum mte3 rjel ma ykounech ghali',['search_products'],'Traduit « parfum » en mot-clé anglais « fragrance / perfume » pour chercher.'],
+ ['Arabizi','3aslema, n7eb parfum mte3 rjel ma ykounech ghali',['search_products'],'Le RAG reconnaît « parfum » et joint déjà des fiches de parfums ; l\'outil affine la recherche, réponse en arabizi.'],
  ['English','Compare the two best rated perfumes',['search_products','compare_products'],'Answers in English with prices in DT.'],
  ['Hors sujet','Écris-moi un poème sur Paris',[],'Refus poli en une phrase, puis une proposition liée à la boutique.']];
 let li=0;
@@ -480,27 +510,33 @@ function drawChat(){
   +`<div class="msg a"><b>Comportement attendu :</b> ${esc(a)}</div>`;
 }
 $('#lang').onclick=e=>{const b=e.target.closest('button');if(b){li=+b.dataset.i;drawChat()}};drawChat();
-const AT=[['search_products','Recherche par mots-clés, catégorie, prix max, note min.'],['list_categories','Catégories disponibles.'],['get_product_details','Fiche complète d\'un produit.'],['compare_products','Tableau comparatif de 2 à 4 produits.'],['recommend_similar','Produits proches (même moteur de score).'],['suggest_bundle_for_budget','Meilleur panier pour un budget (algorithme glouton).'],['add_to_cart','Ajoute au panier, en respectant le stock.',1],['remove_from_cart','Retire du panier.',1],['view_cart','Contenu et total du panier.'],['view_favorites','Liste des favoris.'],['toggle_favorite','Ajoute ou retire un favori.',1],['get_loyalty_status','Points, niveau et remise fidélité.']];
+const AT=[['search_products','Recherche RAG par mots-clés, catégorie, prix max, note min.'],['list_categories','Catégories disponibles.'],['get_product_details','Fiche complète d\'un produit.'],['compare_products','Tableau comparatif de 2 à 4 produits.'],['recommend_similar','Produits proches (même moteur de score).'],['suggest_bundle_for_budget','Meilleur panier pour un budget (algorithme glouton).'],['add_to_cart','Ajoute au panier, en respectant le stock.',1],['remove_from_cart','Retire du panier.',1],['view_cart','Contenu et total du panier.'],['view_favorites','Liste des favoris.'],['toggle_favorite','Ajoute ou retire un favori.',1],['get_loyalty_status','Points, niveau et remise fidélité.']];
 $('#aitools').innerHTML=AT.map(([n,d,w])=>`<div${w?' class="act"':''}><code>${n}</code>${esc(d)}</div>`).join('');
+const RAG=[['1. Chercher (Retrieval)','« n7eb telifoun b9al men 1500 DT »\n  telifoun → smartphone\n  BM25 → 12 fiches classées','Index local des 194 produits : un mot rare et bien placé (titre, marque) rapporte plus de points. Synonymes français, anglais, arabes et tunisiens, accents ignorés, une faute de frappe tolérée.'],
+ ['2. Augmenter (Augmented)','question\n+ 12 fiches : prix, stock, note…\n+ carte des 24 catégories','Les fiches sont jointes à la question en cours seulement, puis retirées de l\'historique pour garder des requêtes légères. « Et chez Samsung ? » s\'appuie sur la question précédente.'],
+ ['3. Répondre (Generation)','réponse\nPRODUCTS: 121, 123   <span class="c">// ligne masquée</span>\n  → cartes cliquables','Les cartes affichées sont les produits cités dans la réponse, et un numéro inventé est ignoré. Si le modèle est injoignable, les produits trouvés localement s\'affichent quand même.']];
+$('#ragrules').innerHTML=RAG.map(([t,c,d])=>`<div class="panel"><h3>${esc(t)}</h3><pre>${c}</pre><p style="margin-top:10px;color:var(--mut);font-size:15px">${esc(d)}</p></div>`).join('');
 const AR=[['Périmètre strict','STRICT SCOPE\n- You ONLY help with MiniShop: products,\n  cart, favorites, orders, loyalty...\n- For anything else, politely refuse\n  in ONE short sentence.','L\'instruction système fixe aussi la langue (celle de l\'utilisateur, y compris la derja), interdit d\'inventer des produits et rappelle les règles : livraison, codes promo, fidélité.'],
- ['Clé API jamais dans le code','<span class="k">const</span> apiKey = String.fromEnvironment(\n  <span class="c">\'GEMINI_API_KEY\'</span>);\n<span class="c">// .\\run_gemini.ps1 → --dart-define</span>\nheaders: {<span class="c">\'x-goog-api-key\'</span>: apiKey}','Sans clé, l\'app fonctionne et l\'écran l\'explique. Les erreurs 401/403, 404 et 429 donnent un message clair et le tour est retiré de l\'historique pour pouvoir réessayer.'],
+ ['Clé API jamais dans le code','<span class="k">const</span> apiKey = String.fromEnvironment(\n  <span class="c">\'GEMINI_API_KEY\'</span>);\n<span class="c">// .\\run_gemini.ps1 → --dart-define</span>\nheaders: {<span class="c">\'x-goog-api-key\'</span>: apiKey}','Sans clé, l\'app fonctionne et l\'écran l\'explique. En cas de surcharge (503), l\'appel est retenté ; si un modèle est refusé, un autre prend le relais. Les messages d\'erreur restent simples et ne citent pas le modèle.'],
  ['Voix sans plugin','MethodChannel(<span class="c">\'minishop/voice\'</span>)\n  listen(locale) → RecognizerIntent\n  speak(text)    → TextToSpeech\n<span class="c">// web : SpeechRecognition (js_interop)</span>','Même API Dart sur Android et sur le web grâce à un import conditionnel. La langue de dictée se choisit : fr-FR, ar-TN ou en-US.']];
 $('#airules').innerHTML=AR.map(([t,c,d])=>`<div class="panel"><h3>${esc(t)}</h3><pre>${c}</pre><p style="margin-top:10px;color:var(--mut);font-size:15px">${esc(d)}</p></div>`).join('');
 
 /* ---------- Outils ---------- */
 const T=[['Flutter','3.47','Framework UI multiplateforme : un seul code pour Android et le web.'],['Dart','3.13','Records, switch expressions, imports conditionnels, null safety.'],['Material 3','useMaterial3','ColorScheme.fromSeed(teal), NavigationBar, SearchBar, SegmentedButton.'],
  ['provider','6.1.5','Gestion d\'état : MultiProvider, ChangeNotifier, watch / select / read.'],['http','1.6.0','Appel REST vers dummyjson.com avec timeout.'],['web','1.1.2','Accès à localStorage pour la persistance côté navigateur.'],
- ['DummyJSON','API REST','Catalogue de 100 produits réalistes avec images, marques et remises.'],['Gemini API','gemini-2.5-flash','generateContent en REST avec function calling ; clé passée par --dart-define, envoyée dans l\'en-tête x-goog-api-key.'],['RecognizerIntent + TextToSpeech','Android natif','Dictée et lecture à voix haute via un MethodChannel Kotlin, sans plugin Flutter.'],['Web Speech API','navigateur','SpeechRecognition et speechSynthesis par js_interop pour la version web.'],['flutter_test','20 tests','Logique métier, widget, 6 tests de l\'assistant IA (boucle simulée, clé absente, quota) et 7 tests des 12 outils de l\'agent.'],['flutter_lints','6.0','Analyse statique : 0 problème dans lib/ et test/.'],
+ ['DummyJSON','API REST','Catalogue de 194 produits réalistes avec images, marques et remises.'],['Gemini API','gemini-3.5-flash-lite','generateContent en REST avec function calling ; clé passée par --dart-define, envoyée dans l\'en-tête x-goog-api-key.'],['RAG maison','BM25 en Dart','Index local du catalogue, sans serveur ni dépendance : instantané, gratuit, et il marche hors ligne.'],['RecognizerIntent + TextToSpeech','Android natif','Dictée et lecture à voix haute via un MethodChannel Kotlin, sans plugin Flutter.'],['Web Speech API','navigateur','SpeechRecognition et speechSynthesis par js_interop pour la version web.'],['flutter_localizations','français','Textes système en français : retour, menus, onglets.'],['flutter_test','54 tests','Logique métier, RAG sur une copie du vrai catalogue, assistant IA, outils de l\'agent, sauvegarde et achat complet.'],['flutter_lints','6.0','Analyse statique : 0 problème dans lib/ et test/.'],
  ['Android Studio','SDK + AVD','Émulateur Pixel 8a, Gradle 9.3 pour construire l\'APK de debug.'],['VS Code','éditeur','Édition Dart, extensions Flutter, terminal intégré.'],['adb','platform-tools','Captures d\'écran, tests de parcours et vérification des fichiers sauvegardés.'],['Microsoft Edge','web','Cible web : flutter build web compile la même application.']];
 $('#tools').innerHTML=T.map(([n,v,d])=>`<div class="tool"><b>${esc(n)}</b><small>${esc(v)}</small><p>${esc(d)}</p></div>`).join('');
 
 /* ---------- Vérifications ---------- */
-const K=[['check','<b>flutter analyze</b> : aucun problème dans lib/ et test/.'],['check','<b>flutter test</b> : 20 tests sur 20 réussis : logique métier, widget, 6 tests de l\'assistant IA et 7 tests des outils de l\'agent (chaque outil exécutable, budget jamais dépassé, ids inconnus, arguments en texte).'],
+const K=[['check','<b>flutter analyze</b> : aucun problème dans lib/ et test/.'],['check','<b>flutter test</b> : 54 tests sur 54 réussis : logique métier, RAG, assistant IA, outils de l\'agent, sauvegarde, et un achat complet dont le total payé est le total affiché.'],
+ ['check','<b>RAG</b> : chacun des 194 produits est retrouvé à partir de son titre ; requêtes testées en français, arabe, tunisien et avec fautes de frappe.'],
  ['check','<b>Assistant IA, boucle agentique</b> : avec un client HTTP simulé, « recherche → ajout au panier → réponse » ajoute bien 2 articles ; la clé part dans l\'en-tête, jamais dans l\'URL.'],
- ['check','<b>Assistant IA sur l\'émulateur</b> : écran, bandeau « clé absente », message d\'erreur propre et ouverture de la dictée Google en français vérifiés.'],
- ['check','<b>Parcours complet sur l\'émulateur Pixel 8a</b> : catalogue API, favoris, panier, code promo, paiement, confirmation, profil.'],['check','<b>Stock</b> : 89 dans l\'API, 87 après une commande de 2 unités.'],
+ ['check','<b>Assistant IA sur l\'émulateur, avec une vraie clé</b> : smartphones sous 1500 DT, question de suite, demande en arabizi, ajout réel au panier, refus hors sujet et mode avion.'],
+ ['check','<b>Hors ligne</b> : 194 produits, favoris intacts, total affiché = total payé.'],
+ ['check','<b>Parcours complet sur l\'émulateur Pixel 8a</b> : catalogue API, favoris, panier, code promo, paiement, confirmation, profil.'],['check','<b>Stock</b> : 89 dans l\'API, 87 après une commande de 2 unités ; la baisse est conservée après un redémarrage.'],
  ['check','<b>Persistance</b> : après arrêt forcé et relance, thème sombre, favoris et panier sont restaurés.'],['check','<b>Calculs</b> : 224,88 DT − 10 % (22,49) + 7 DT de livraison = 209,39 DT, identique à l\'écran.'],
- ['warn','<b>Limite</b> : le stock baisse en mémoire ; au prochain chargement de l\'API il revient à sa valeur d\'origine (pas de serveur propre).'],['warn','<b>Limite</b> : la réponse réelle de Gemini demande une clé personnelle (<code>run_gemini.ps1</code>) ; elle n\'a pas été testée avec une vraie clé dans ce rapport. La dictée en arabe dépend des langues installées sur le téléphone.'],
+ ['warn','<b>Limite</b> : pas de serveur propre. Stock, commandes et points restent sur le téléphone, sans compte utilisateur ni partage entre appareils.'],['warn','<b>Limite</b> : l\'assistant demande une clé personnelle (<code>run_gemini.ps1</code>) et Internet. Ses phrases en tunisien sont parfois maladroites, et la dictée en arabe dépend des langues installées sur le téléphone.'],
  ['warn','<b>Limite</b> : paiement simulé et prix de l\'API convertis approximativement (1 USD ≈ 3 DT).']];
 $('#checks').innerHTML=K.map(([i,t])=>`<li class="${i}">${svg(i)}<span>${t}</span></li>`).join('');
 
@@ -599,7 +635,7 @@ if(!reduce){
 onScroll();
 // révélations 3D
 if(!reduce&&'IntersectionObserver' in window){
- const sel='section h2,section .lead,.ba figure,.delta li,.feat,.ai-grid>.panel,.toolchips>div,.rules>.panel,.layer-info,.diag,.cls,.sim>.panel,.tool,.checks li,section>.wrap>h3';
+ const sel='section h2,section .lead,.team figure,.ba figure,.delta li,.feat,.ai-grid>.panel,.toolchips>div,.rules>.panel,.layer-info,.diag,.cls,.sim>.panel,.tool,.checks li,section>.wrap>h3';
  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});
  const groups=new Map();
  document.querySelectorAll(sel).forEach(el=>{if(el.closest('header'))return;const p=el.parentElement,n=groups.get(p)||0;groups.set(p,n+1);
