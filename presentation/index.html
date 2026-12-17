@@ -223,7 +223,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 
 <section class="band alt" id="fonctions"><div class="wrap">
  <h2>Fonctionnalités</h2>
- <p class="lead">Chaque carte ouvre l'écran correspondant dans la galerie. Les deux idées originales sont marquées.</p>
+ <p class="lead">Chaque carte ouvre l'écran correspondant dans la galerie.</p>
  <div class="grid3" id="feats"></div>
 </div></section>
 
@@ -399,7 +399,7 @@ const feats=[
  ['trophy','Club fidélité','1 point par 10 DT ; niveaux Bronze, Argent (-5 %) et Or (-10 %) avec remise automatique.','07_confirmation',true],
  ['bot','Assistant IA « Mini »','Agent multilingue (français, arabe, tunisien, anglais) qui connaît les 194 produits grâce au RAG, compare, conseille et remplit le panier. Texte ou voix.','17_ia_reponse',true],
  ['chart','Tableau de bord d\'achats','Indicateurs et dépenses par catégorie : un clin d\'œil à la Business Intelligence.','08_profil']];
-$('#feats').innerHTML=feats.map(([i,t,d,s,orig])=>`<button class="feat" data-shot="${s}" aria-label="${esc(t)} : voir l'écran"><span class="card3d"><span class="face front">${svg(i)}<h3>${esc(t)}${orig?'<span class="tag">idée originale</span>':''}</h3><p>${esc(d)}</p><em>Survolez : aperçu 3D</em></span><span class="face back"><img src="img/${s}.webp" alt="" loading="lazy"><span><b>${esc(t)}</b><em>Voir dans la galerie →</em></span></span></span></button>`).join('');
+$('#feats').innerHTML=feats.map(([i,t,d,s,orig])=>`<button class="feat" data-shot="${s}" aria-label="${esc(t)} : voir l'écran"><span class="card3d"><span class="face front">${svg(i)}<h3>${esc(t)}</h3><p>${esc(d)}</p><em>Survolez : aperçu 3D</em></span><span class="face back"><img src="img/${s}.webp" alt="" loading="lazy"><span><b>${esc(t)}</b><em>Voir dans la galerie →</em></span></span></span></button>`).join('');
 
 /* ---------- Galerie 3D (coverflow) ---------- */
 const flow=$('#flow');let cur=0;
